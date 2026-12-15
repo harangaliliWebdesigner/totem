@@ -322,6 +322,18 @@ return setupInteraction(Math.PI-Math.PI/5,0);</div>
 </script>
                 </div><img src="https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d436_69c040926e80d7233be20bdd_zebra.avif" loading="lazy" alt="Zebra constellation" class="image-7">
               </div>
+              <form class="ask" data-ask data-totem="zebra" data-name="Zebra" novalidate>
+                <label class="ask-label" for="ask-q">ask your totem a question</label>
+                <div class="ask-row">
+                  <textarea id="ask-q" name="question" rows="2" maxlength="500" placeholder="What would the zebra tell me?" required></textarea>
+                  <button type="submit" class="ask-send" aria-label="Ask the Zebra"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M0 9.97C0 9.97 4.33 9.92 7.15 7C9.97 4.08 9.97 0 9.97 0C9.97 0 9.97 4.18 13 7C15.6 9.44 18.93 9.88 19.79 9.96C19.93 9.97 20 9.97 20 9.97C20 9.97 19.93 9.97 19.79 9.96C18.94 9.92 15.69 9.98 13 12.8C10.42 15.5 10.04 18.62 9.98 19.62C9.98 19.83 9.97 19.95 9.97 19.95C9.97 19.95 9.97 19.83 9.98 19.62C9.98 18.64 9.73 15.62 7.15 13.1C4.02 10.04 0 9.97 0 9.97Z"/></svg></button>
+                </div>
+                <div class="ask-pop" role="status" aria-live="polite" hidden>
+                  <button type="button" class="ask-close" aria-label="Close the answer">&times;</button>
+                  <p class="ask-who"></p>
+                  <p class="ask-answer"></p>
+                </div>
+              </form>
               <div class="c-social-links">
                 <div aria-label="Share on Facebook" class="c-social-link-block">
                   <div class="c-icon-embed w-embed">
@@ -616,5 +628,6 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
   <script src="js/totem-share.js"></script>
+  <script src="js/totem-ask.js"></script>
 </body>
 </html>
