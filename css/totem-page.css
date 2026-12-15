@@ -15,36 +15,30 @@
   .link-block-5 .c-title-5 { color: #000 !important; }
 }
 
-/* ── right column: room for the model, the question field and the share icons ── */
-.right-col { height: auto; align-self: start; display: flex; flex-direction: column; gap: 1.25rem; padding-bottom: 1.5rem; }
-@media screen and (min-width: 992px) { .embed-container { height: 56vh; } }
-.embed-container { position: relative; overflow: hidden; }
-.embed-two { height: 100% !important; }
-@media screen and (max-width: 991px) { .right-col { height: auto; } }
-
-/* ── ask your totem ── */
-.ask { position: relative; z-index: 11; width: 100%; font-family: Merriweather, serif; }
-.ask-label { display: block; margin: 0 0 .6rem; color: #cbd4e5; font-size: 1rem; letter-spacing: .5px; font-style: italic; }
-.ask-row { display: flex; align-items: stretch; background: #fff; border: 1px solid #fff; border-radius: 14px; transition: box-shadow .3s; }
-.ask-row:focus-within { box-shadow: 0 0 0 3px #4479df66, 0 0 28px #4479df40; }
-.ask textarea { flex: 1; min-width: 0; resize: none; border: 0; background: transparent; color: #060c1e; font: 16px/1.5 Merriweather, serif; padding: 14px 16px; outline: none; }
-.ask textarea::placeholder { color: #34425c99; font-style: italic; }
-.ask-send { flex: none; width: 52px; border: 0; background: none; color: #060c1e; cursor: pointer; display: grid; place-items: center; opacity: .75; transition: opacity .3s, transform .3s; }
+/* ── ask your totem (left column, same tone as the reading card) ── */
+.ask { position: relative; width: calc(100% - 1rem); margin-right: 1rem; align-self: stretch; padding: 1.5rem 2.5rem 1.75rem; background: #a3b2cf; border: 1px solid #b9c8ff1a; border-radius: 8px; color: #060c1e; font-family: Merriweather, serif; }
+.ask-label { display: block; margin: 0 0 .75rem; color: #060c1e; font-size: 1.15rem; font-weight: 700; letter-spacing: .5px; }
+.ask-row { display: flex; align-items: stretch; background: #ffffff38; border: 1px solid #060c1e26; border-radius: 8px; transition: border-color .3s, box-shadow .3s, background-color .3s; }
+.ask-row:focus-within { background: #ffffff59; border-color: #060c1e66; box-shadow: 0 0 0 3px #6882b366; }
+.ask textarea { flex: 1; min-width: 0; resize: none; border: 0; background: transparent; color: #060c1e; font: 300 16px/1.6 Merriweather, serif; padding: 12px 14px; outline: none; }
+.ask textarea::placeholder { color: #34425ca6; font-style: italic; }
+.ask-send { flex: none; width: 50px; border: 0; background: none; color: #060c1e; cursor: pointer; display: grid; place-items: center; opacity: .7; transition: opacity .3s, transform .3s; }
 .ask-send:hover { opacity: 1; transform: scale(1.1); }
 .ask-send:disabled { opacity: .3; cursor: default; transform: none; }
-.ask-send:focus-visible, .ask-close:focus-visible { outline: 2px solid #4479df; outline-offset: -4px; border-radius: 10px; }
+.ask-send:focus-visible, .ask-close:focus-visible { outline: 2px solid #060c1e; outline-offset: -4px; border-radius: 8px; }
 .ask-send svg { width: 22px; height: 22px; }
 
-.ask-pop { position: relative; margin-top: 14px; padding: 20px 22px 22px; background: #fff; border-radius: 14px; box-shadow: 0 10px 40px #4479df40; color: #060c1e; opacity: 0; transform: translateY(-6px); transition: opacity .35s ease, transform .35s ease; }
+/* the answer opens in the flow, under the question, and pushes the reading down */
+.ask-pop { position: relative; margin-top: 1rem; padding: 1.1rem 1.25rem 1.25rem; background: #ffffff38; border-left: 2px solid #6882b3; border-radius: 6px; color: #060c1e; opacity: 0; transform: translateY(-6px); transition: opacity .35s ease, transform .35s ease; }
 .ask-pop.is-open { opacity: 1; transform: none; }
-.ask-pop::before { content: ""; position: absolute; top: -6px; left: 28px; width: 12px; height: 12px; background: #fff; transform: rotate(45deg); }
-.ask-who { margin: 0 0 .6rem; padding-right: 28px; font-size: .8rem; letter-spacing: 1.5px; color: #34425c; }
-.ask-answer { margin: 0; font-size: 1rem; line-height: 1.7; white-space: pre-line; color: #060c1e; }
+.ask-who { margin: 0 0 .5rem; padding-right: 28px; font-size: .8rem; letter-spacing: 1.5px; color: #34425c; }
+.ask-answer { margin: 0; font-size: 1rem; font-weight: 300; line-height: 1.8; white-space: pre-line; color: #060c1e; }
 .ask-pop.is-error .ask-answer { color: #34425c; font-style: italic; }
-.ask-close { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; border: 0; background: none; color: #34425c; font-size: 22px; line-height: 1; cursor: pointer; }
+.ask-close { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: 0; background: none; color: #34425c; font-size: 22px; line-height: 1; cursor: pointer; }
 .ask-close:hover { color: #060c1e; }
-.ask-pop.is-loading .ask-who::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 10px; border-radius: 50%; background: #4479df; box-shadow: 0 0 10px #4479df; animation: askBreath 1.4s ease-in-out infinite; vertical-align: middle; }
+.ask-pop.is-loading .ask-who::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 10px; border-radius: 50%; background: #34425c; animation: askBreath 1.4s ease-in-out infinite; vertical-align: middle; }
 @keyframes askBreath { 0%, 100% { opacity: .25; transform: scale(.7); } 50% { opacity: 1; transform: scale(1.2); } }
+@media screen and (min-width: 1440px) { .ask { background: var(--pale-blue); border-radius: 16px; box-shadow: 10px -10px 200px 5px #98aed84d; } }
+@media screen and (max-width: 767px) { .ask { width: 100%; margin-right: 0; padding: 1.25rem 1.25rem 1.5rem; } }
 @media (prefers-reduced-motion: reduce) { .ask-pop, .ask-send { transition: none; } .ask-pop.is-loading .ask-who::after { animation: none; } }
 @media print { .ask { display: none !important; } }
-@media screen and (min-width: 992px) { .ask-pop { max-height: 34vh; overflow-y: auto; overscroll-behavior: contain; } }
