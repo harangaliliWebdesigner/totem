@@ -20,17 +20,18 @@
 :root{--pale:#cbd4e5;--pale70:#cbd4e5b3;--pale80:#cbd4e5cc;--line:#4479df40}
 *{box-sizing:border-box}
 html,body{margin:0;background:#000;color:var(--pale);font-family:Merriweather,serif;overflow-x:hidden}
-.hero{display:flex;flex-direction:column;align-items:center;padding:44px 20px 0;text-align:center}
+.hero{display:flex;flex-direction:column;align-items:center;padding:clamp(16px,3.5vh,36px) 20px 0;text-align:center;flex:none}
 .welcome{font-weight:300;letter-spacing:3px;font-size:clamp(20px,3vw,34px);color:var(--pale80);margin:0}
-.title{font-weight:400;font-size:clamp(56px,9vw,110px);line-height:1;margin:.12em 0 .18em;letter-spacing:1px}
+.title{font-weight:400;font-size:clamp(52px,min(9vw,12vh),110px);line-height:1;margin:.08em 0 .12em;letter-spacing:1px}
 .catch{font-style:italic;font-size:clamp(16px,2.2vw,24px);letter-spacing:2px;color:var(--pale80);margin:0}
-.star-btn{margin-top:26px;width:58px;height:58px;border-radius:50%;border:0;background:none;padding:0;cursor:pointer;color:var(--pale)}
+.star-btn{margin-top:clamp(10px,2vh,20px);width:58px;height:58px;border-radius:50%;border:0;background:none;padding:0;cursor:pointer;color:var(--pale)}
 .star-btn svg{width:100%;height:100%;display:block}
 .star-btn:focus-visible,.again:focus-visible,.card:focus-visible{outline:2px solid var(--pale);outline-offset:6px}
-.hint{margin:14px 0 0;font-size:13px;letter-spacing:1.5px;color:#cbd4e5a6;min-height:1.7em}
-.again{margin-top:6px;background:none;border:1px solid var(--line);color:var(--pale70);font:12px Merriweather,serif;letter-spacing:1.5px;padding:10px 18px;border-radius:99px;cursor:pointer;visibility:hidden}
+.hint{margin:8px 0 0;font-size:13px;letter-spacing:1.5px;color:#cbd4e5a6;min-height:1.7em}
+.again{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:1100;background:none;border:1px solid var(--line);color:var(--pale70);font:12px Merriweather,serif;letter-spacing:1.5px;padding:10px 18px;border-radius:99px;cursor:pointer;visibility:hidden}
 .again:hover{color:var(--pale);border-color:#cbd4e566}
-.stage{position:relative;height:min(76vh,680px);min-height:500px;overflow:hidden}
+.fold{height:100vh;height:100svh;min-height:600px;display:flex;flex-direction:column}
+.stage{position:relative;flex:1;min-height:0;overflow:hidden}
 .smear{position:absolute;left:0;right:0;top:50%;height:160px;margin-top:-80px;transform-origin:0 50%;background:linear-gradient(90deg,transparent 2%,#4479df66 25%,#cbd4e533 70%,transparent 98%);filter:blur(34px);opacity:0;pointer-events:none}
 .glow{position:absolute;left:50%;top:50%;width:340px;height:440px;margin:-220px 0 0 -170px;border-radius:50%;background:#4479df55;filter:blur(55px);opacity:0;pointer-events:none}
 .card{position:absolute;left:50%;top:50%;width:288px;height:480px;margin:-240px 0 0 -144px;will-change:transform}
@@ -49,12 +50,13 @@ html,body{margin:0;background:#000;color:var(--pale);font-family:Merriweather,se
 .cn svg{width:100%;height:100%;display:block}
 .tl{top:10px;left:10px}.tr{top:10px;right:10px}.bl{bottom:10px;left:10px}.br{bottom:10px;right:10px}
 .veil{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:50;display:flex;align-items:center;justify-content:center;font-style:italic;letter-spacing:2px;font-size:18px;color:var(--pale80)}
-.c-page_wrapper{row-gap:0}
+.c-page_wrapper{row-gap:0;padding-top:0}
 .note{font-size:12px;text-align:center;color:#cbd4e566;padding:10px 16px 24px}
 </style>
 </head>
 <body>
 <div class="c-page_wrapper">
+<div class="fold">
 <section class="hero">
   <p class="welcome">Welcome to</p>
   <h1 class="title">TOTEM</h1>
@@ -63,12 +65,13 @@ html,body{margin:0;background:#000;color:var(--pale);font-family:Merriweather,se
     <svg viewBox="0 0 55 55" fill="none" aria-hidden="true"><circle cx="27.2" cy="27.2" r="27.2" fill="url(#g)"/><circle cx="27.2" cy="27.2" r="26.7" stroke="currentColor" stroke-opacity=".8"/><defs><radialGradient id="g" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(27.2 27.2) rotate(90) scale(27.2)"><stop stop-color="#CAD7FF"/><stop offset=".37" stop-color="#CAD7FF" stop-opacity=".9"/><stop offset=".62" stop-color="#CAD7FF" stop-opacity=".7"/><stop offset="1" stop-color="#737373" stop-opacity="0"/></radialGradient></defs></svg>
   </button>
   <p class="hint" id="hint">press the star to shuffle the deck</p>
-  <button class="again" id="again">shuffle again</button>
 </section>
 <section class="stage" id="stage">
+  <button class="again" id="again">shuffle again</button>
   <div class="smear" id="smear"></div>
   <div class="glow" id="glow"></div>
 </section>
+</div>
 <div class="w-layout-vflex flex-block-7">
       <section class="section-footer">
         <div class="w-layout-blockcontainer c-animal_footer-container w-container">
@@ -134,7 +137,7 @@ function build() {
   stack(true);
 }
 
-function deckScale() { return Math.min(.6, stage.clientHeight * .6 / 480, stage.clientWidth * .55 / 288); }
+function deckScale() { return Math.min(.7, stage.clientHeight * .8 / 480, stage.clientWidth * .55 / 288); }
 
 function stack(instant) {
   const s = deckScale();

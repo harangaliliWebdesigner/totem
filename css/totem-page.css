@@ -1,0 +1,16 @@
+/* TOTEM — totem page: print / "Download as PDF" layout */
+@media print {
+  @page { margin: 14mm; }
+  html, body, .c-main { background: #fff !important; color: #000 !important; width: auto !important; }
+  .c-page_wrapper.totem { position: static !important; width: auto !important; height: auto !important; overflow: visible !important; padding: 0 !important; background: #fff !important; color: #000 !important; }
+  .c-grid-two { display: block !important; }
+  .c-text-container { opacity: 1 !important; transform: none !important; }
+  .c-title-5, .c-text-1, .c-text-1 * { color: #000 !important; }
+  .right-col { position: static !important; height: auto !important; background: none !important; break-inside: avoid; margin-top: 8mm; }
+  .embed-container { height: auto !important; background: none !important; }
+  #totem-canvas-container, .embed-two canvas { display: none !important; }
+  .image-7 { display: block !important; position: static !important; width: 100% !important; height: auto !important; max-height: 110mm; object-fit: contain; background: #000; border-radius: 8px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .c-social-links, .section-banner, .flex-block-7, .back-lighting, .c-back-container, .global_style, .link-block-5 .back-line { display: none !important; }
+  .link-block-5 { opacity: 1 !important; justify-content: flex-start !important; margin-bottom: 6mm; }
+  .link-block-5 .c-title-5 { color: #000 !important; }
+}
