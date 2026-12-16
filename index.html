@@ -41,9 +41,9 @@ html,body{margin:0;background:#000;color:var(--pale);font-family:Merriweather,se
 .face{position:absolute;inset:0;border:1px solid var(--line);border-radius:16px;background:#000;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
 .front{background:radial-gradient(circle at 50% 42%,#0a1430 0%,#000 72%)}
 .front .word{font-size:46px;letter-spacing:2px}
-.back{transform:rotateY(180deg);justify-content:flex-start}
-.back img{width:100%;height:15rem;object-fit:cover;display:block;background:#050a14}
-.back .txt{padding:24px 22px 0;display:flex;flex-direction:column;gap:14px;text-align:center}
+.back{transform:rotateY(180deg);justify-content:center}
+.back img{width:100%;height:15rem;object-fit:cover;display:block;background:#050a14;flex:none}
+.back .txt{padding:24px 22px 8px;display:flex;flex-direction:column;gap:14px;text-align:center}
 .back .name{font-size:30px;margin:0}
 .back .take{font-size:14px;line-height:1.65;margin:0;color:var(--pale70);font-style:italic}
 .cn{position:absolute;width:16px;height:16px;color:var(--pale);opacity:.85}
