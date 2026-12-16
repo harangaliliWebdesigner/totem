@@ -27,7 +27,7 @@ html,body{margin:0;background:#000;color:var(--pale);font-family:Merriweather,se
 .star-btn{margin-top:clamp(10px,2vh,20px);width:58px;height:58px;border-radius:50%;border:0;background:none;padding:0;cursor:pointer;color:var(--pale)}
 .star-btn svg{width:100%;height:100%;display:block}
 .star-btn:focus-visible,.again:focus-visible,.card:focus-visible{outline:2px solid var(--pale);outline-offset:6px}
-.hint{margin:8px 0 0;font-size:13px;letter-spacing:1.5px;color:#cbd4e5a6;min-height:1.7em}
+.hint{margin:6px 0 4px;font-size:13px;letter-spacing:1.5px;color:#cbd4e5a6;min-height:1.7em}
 .again{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:1100;background:none;border:1px solid var(--line);color:var(--pale70);font:12px Merriweather,serif;letter-spacing:1.5px;padding:10px 18px;border-radius:99px;cursor:pointer;visibility:hidden}
 .again:hover{color:var(--pale);border-color:#cbd4e566}
 .fold{height:100vh;height:100svh;min-height:600px;display:flex;flex-direction:column}
@@ -140,12 +140,15 @@ function build() {
   stack(true);
 }
 
+// how far the deck sits above the stage's centre, so it starts close under the heading
+const TOP_GAP = 18;
+function deckY(s) { return -Math.max(0, stage.clientHeight / 2 - 480 * s / 2 - TOP_GAP); }
 function deckScale() { return Math.min(.7, stage.clientHeight * .8 / 480, stage.clientWidth * .55 / 288); }
 
 function stack(instant) {
   const s = deckScale();
   cards.forEach((c, i) => {
-    const v = {x: (Math.random() - .5) * 4, y: -i * .5, rotation: (Math.random() - .5) * 3, scale: s, skewX: 0, opacity: 1, filter: 'blur(0px)'};
+    const v = {x: (Math.random() - .5) * 4, y: deckY(s) - i * .5, rotation: (Math.random() - .5) * 3, scale: s, skewX: 0, opacity: 1, filter: 'blur(0px)'};
     instant ? gsap.set(c, v) : gsap.to(c, {...v, duration: .5, ease: 'power2.inOut'});
   });
 }
@@ -165,6 +168,11 @@ function layout() {
     const t = cnt > 1 ? k / (cnt - 1) : .5, u = 2 * t - 1;
     out.push({x: -usable / 2 + usable * t, y: arc * u * u - arc / 2 + (r - (rows - 1) / 2) * gap, rotation: u * (rows === 1 ? 18 : 12), scale: s});
   }
+  // lift the whole spread up so its top sits just under the heading
+  let top = Infinity;
+  out.forEach(p => { top = Math.min(top, p.y - 480 * p.scale / 2 - 20 * p.scale); });
+  const lift = Math.min(0, (-H / 2 + TOP_GAP + 10) - top);
+  out.forEach(p => { p.y += lift; });
   return out;
 }
 
@@ -185,7 +193,7 @@ function shuffle() {
   const tl = gsap.timeline({onComplete: ready});
 
   // gather (if the deck was spread) and riffle twice
-  tl.to(cards, {x: 0, y: (i) => -i * .5, rotation: 0, scale: s, skewX: 0, opacity: 1, filter: 'blur(0px)', duration: .45, ease: 'power2.inOut', stagger: {each: .006, from: 'end'}});
+  tl.to(cards, {x: 0, y: (i) => deckY(s) - i * .5, rotation: 0, scale: s, skewX: 0, opacity: 1, filter: 'blur(0px)', duration: .45, ease: 'power2.inOut', stagger: {each: .006, from: 'end'}});
   for (let r = 0; r < 2; r++) {
     tl.to(left, {x: -190 * s, rotation: -7, duration: .28, ease: 'power2.out'}, '+=0.05')
       .to(right, {x: 190 * s, rotation: 7, duration: .28, ease: 'power2.out'}, '<')
