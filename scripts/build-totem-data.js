@@ -1,5 +1,6 @@
-// Builds data/totems.json from the totem pages, so the "ask your totem" API
-// knows each animal's meaning. Re-run after changing a totem page:
+// Builds data/totems.json (each animal's meaning, for the "ask your totem" API)
+// and data/constellations.json (each animal's 3D constellation code, for the
+// home page night sky) from the totem pages. Re-run after changing a totem page:
 //   node scripts/build-totem-data.js
 const fs = require('fs');
 const path = require('path');
@@ -17,6 +18,7 @@ const toText = (html) => decode(html
   .replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n').trim();
 
 const out = {};
+const models = [];
 for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.html')).sort()) {
   const html = fs.readFileSync(path.join(dir, file), 'utf8');
   const slug = file.replace(/\.html$/, '');
@@ -25,6 +27,9 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.html')).sort()
   const body = (html.match(/<div class="c-text-1 w-richtext">([\s\S]*?)<\/div>\s*<div class="e-popup--stars">/) || [])[1];
   if (!name || !body) { console.warn('skipped', file); continue; }
   out[slug] = { name: decode(name), takeaway: decode(take || ''), meaning: toText(body) };
+  const code = (html.match(/<div id="totem-model-data" style="display:none">([\s\S]*?)<\/div>/) || [])[1];
+  if (code && code.trim()) models.push({ name: decode(name), slug, code: decode(code) });
 }
 fs.writeFileSync(path.join(root, 'data', 'totems.json'), JSON.stringify(out, null, 1));
-console.log('wrote', Object.keys(out).length, 'totems');
+fs.writeFileSync(path.join(root, 'data', 'constellations.json'), JSON.stringify(models));
+console.log('wrote', Object.keys(out).length, 'totems,', models.length, 'constellation models');
