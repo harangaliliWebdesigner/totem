@@ -50,11 +50,14 @@ html,body{margin:0;background:#000;color:var(--pale);font-family:Merriweather,se
 .cn svg{width:100%;height:100%;display:block}
 .tl{top:10px;left:10px}.tr{top:10px;right:10px}.bl{bottom:10px;left:10px}.br{bottom:10px;right:10px}
 .veil{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:50;display:flex;align-items:center;justify-content:center;font-style:italic;letter-spacing:2px;font-size:18px;color:var(--pale80)}
-.c-page_wrapper{row-gap:0;padding-top:0}
+.c-page_wrapper{row-gap:0;padding-top:0;background:transparent;position:relative;z-index:1}
+body{background:radial-gradient(ellipse 120% 80% at 50% 25%,#0b1633 0%,#050a18 40%,#000 80%) fixed #000}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
 .note{font-size:12px;text-align:center;color:#cbd4e566;padding:10px 16px 24px}
 </style>
 </head>
 <body>
+<canvas id="sky" aria-hidden="true"></canvas>
 <div class="c-page_wrapper">
 <div class="fold">
 <section class="hero">
@@ -262,5 +265,8 @@ addEventListener('pageshow', e => { if (e.persisted) { gsap.set(veil, {opacity: 
 build();
 }
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script src="js/night-sky.js"></script>
+<script src="js/totem-audio.js"></script>
 </body>
 </html>
