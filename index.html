@@ -141,9 +141,21 @@ function build() {
 }
 
 // how far the deck sits above the stage's centre, so it starts close under the heading
-const TOP_GAP = 18;
+const TOP_GAP = 32;   // 2rem between the heading and the cards
+const hero = document.querySelector('.hero'), fold = document.querySelector('.fold');
+let fitScale = .6;
+// Centre the heading + deck block vertically in the first screen,
+// with a 2rem gutter between them.
+function fit() {
+  hero.style.paddingTop = '0px';
+  const F = fold.clientHeight, h = hero.offsetHeight, W = stage.clientWidth;
+  const minPad = 24;
+  fitScale = Math.max(.3, Math.min(.7, (F - h - TOP_GAP - 2 * minPad) / 480, W * .55 / 288));
+  const pad = Math.max(minPad, (F - h - TOP_GAP - 480 * fitScale) / 2);
+  hero.style.paddingTop = pad + 'px';
+}
 function deckY(s) { return -Math.max(0, stage.clientHeight / 2 - 480 * s / 2 - TOP_GAP); }
-function deckScale() { return Math.min(.7, stage.clientHeight * .8 / 480, stage.clientWidth * .55 / 288); }
+function deckScale() { return fitScale; }
 
 function stack(instant) {
   const s = deckScale();
@@ -171,7 +183,7 @@ function layout() {
   // lift the whole spread up so its top sits just under the heading
   let top = Infinity;
   out.forEach(p => { top = Math.min(top, p.y - 480 * p.scale / 2 - 20 * p.scale); });
-  const lift = Math.min(0, (-H / 2 + TOP_GAP + 10) - top);
+  const lift = Math.min(0, (-H / 2 + TOP_GAP) - top);
   out.forEach(p => { p.y += lift; });
   return out;
 }
@@ -267,10 +279,13 @@ function go(d) {
 
 btn.addEventListener('click', shuffle);
 again.addEventListener('click', () => { if (state === 'leaving') { gsap.killTweensOf(veil); gsap.set(veil, {opacity: 0}); state = 'reveal'; } shuffle(); });
-addEventListener('resize', () => { if (state === 'spread') { pos = layout(); cards.forEach((c, i) => gsap.set(c, pos[i])); } else if (state === 'idle') stack(true); });
+addEventListener('resize', () => { fit(); if (state === 'spread') { pos = layout(); cards.forEach((c, i) => gsap.set(c, pos[i])); } else if (state === 'idle') stack(true); });
 // coming back with the browser's Back button: clear the veil and start over
 addEventListener('pageshow', e => { if (e.persisted) { gsap.set(veil, {opacity: 0}); state = 'idle'; again.style.visibility = 'hidden'; hint.textContent = 'press the star to shuffle the deck'; build(); } });
+fit();
 build();
+// the heading's height changes once the web font arrives: re-centre then
+if (document.fonts) document.fonts.ready.then(() => { fit(); if (state === 'idle') stack(true); });
 }
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
