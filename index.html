@@ -50,9 +50,49 @@ html,body{margin:0;background:#000;color:var(--pale);font-family:Merriweather,se
 .tl{top:10px;left:10px}.tr{top:10px;right:10px}.bl{bottom:10px;left:10px}.br{bottom:10px;right:10px}
 .veil{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:50;display:flex;align-items:center;justify-content:center;font-style:italic;letter-spacing:2px;font-size:18px;color:var(--pale80)}
 .c-page_wrapper{row-gap:0;padding-top:0;background:transparent;position:relative;z-index:1}
-body{background:radial-gradient(ellipse 120% 80% at 50% 25%,#0b1633 0%,#050a18 40%,#000 80%) fixed #000}
+/* the black behind the 3D models on the animal pages, used for the sky and the cards alike */
+:root{--night:radial-gradient(circle at 50% 50%,#050a14 0%,#000 100%)}
+body{background:var(--night) fixed #000}
 #sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
 .note{font-size:12px;text-align:center;color:#cbd4e566;padding:10px 16px 24px}
+.fold{position:relative}
+/* the heading floats over the ring; only the star takes touches */
+.hero{position:relative;z-index:5;pointer-events:none}
+.hero .star-btn{pointer-events:auto;transition:transform .5s cubic-bezier(.2,.8,.2,1),filter .5s}
+.star-btn:hover{transform:scale(1.08);filter:drop-shadow(0 0 14px #cad7ff99)}
+.star-btn:active{transform:scale(.94)}
+.stage{position:absolute;inset:0;overflow:hidden;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.stage.dragging{cursor:grabbing}
+.stage.chosen{z-index:10;cursor:default}
+.ring{position:absolute;inset:0;transform-style:preserve-3d}
+.card{top:0;transform-style:preserve-3d;margin:-240px 0 0 -144px;cursor:pointer;opacity:1;outline:0}
+.stage.dragging .card{cursor:grabbing}
+.stage.chosen .card:not(.picked){pointer-events:none}
+.face{opacity:var(--o,1)}
+.face::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#01030a;opacity:var(--d,0);pointer-events:none}
+.front,.back.blank{border-color:#4479df80;border-width:2px}
+.face{background:#000 var(--night)}
+.front{transition:border-color .3s,box-shadow .3s}
+/* TO / TE / M, small and pale in the middle of the card */
+.letters{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:68px;color:#cbd4e529}
+.letters i{font-style:normal}
+.letters b{display:flex;justify-content:space-between;width:104px;font-weight:400;line-height:1;height:.745em;align-items:center}
+.letters b:last-child{justify-content:center}
+/* the corner stars are as pale as the letters, and light up fully on the card being pointed at or chosen */
+.front .cn{width:20px;height:20px;opacity:.16;transition:opacity .35s}
+.card.hot .front .cn,.card:focus-visible .front .cn,.card.picked .front .cn{opacity:1}
+.front .tl,.front .tr{top:16px}.front .bl,.front .br{bottom:16px}.front .tl,.front .bl{left:16px}.front .tr,.front .br{right:16px}
+/* the live 3D animal: a clear canvas over the whole card */
+.model{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* the other side: one small star */
+.back.blank>.cn{position:static;width:64px;height:64px;opacity:.55}
+.slot{width:100%;height:270px;flex:none}
+.slot img{height:100%;background:none;mix-blend-mode:screen}
+.back .txt,.back .cn{z-index:1}
+.back .txt{position:relative}
+.card.hot .front,.card:focus-visible .front{border-color:#cbd4e5;box-shadow:0 0 60px #4479df99}
+.glow{z-index:0}
+.again{z-index:20}
 </style>
 </head>
 <body>
@@ -63,14 +103,15 @@ body{background:radial-gradient(ellipse 120% 80% at 50% 25%,#0b1633 0%,#050a18 4
   <p class="welcome">Welcome to</p>
   <h1 class="title">TOTEM</h1>
   <p class="catch">Let your spirit animal find you</p>
-  <button class="star-btn" id="shuffle" aria-label="Shuffle the deck">
+  <button class="star-btn" id="star" aria-label="Let the star choose a card for you">
     <svg viewBox="0 0 55 55" fill="none" aria-hidden="true"><circle cx="27.2" cy="27.2" r="27.2" fill="url(#g)"/><circle cx="27.2" cy="27.2" r="26.7" stroke="currentColor" stroke-opacity=".8"/><defs><radialGradient id="g" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(27.2 27.2) rotate(90) scale(27.2)"><stop stop-color="#CAD7FF"/><stop offset=".37" stop-color="#CAD7FF" stop-opacity=".9"/><stop offset=".62" stop-color="#CAD7FF" stop-opacity=".7"/><stop offset="1" stop-color="#737373" stop-opacity="0"/></radialGradient></defs></svg>
   </button>
-  <p class="hint" id="hint">press the star to shuffle the deck</p>
+  <p class="hint" id="hint">touch a card, or let the star choose</p>
 </section>
 <section class="stage" id="stage">
-  <button class="again" id="again">shuffle again</button>
+  <button class="again" id="again">return to the circle</button>
   <div class="glow" id="glow"></div>
+  <div class="ring" id="ring"></div>
 </section>
 </div>
 <div class="w-layout-vflex flex-block-7">
@@ -107,185 +148,314 @@ body{background:radial-gradient(ellipse 120% 80% at 50% 25%,#0b1633 0%,#050a18 4
 <script>
 {
 const DATA = [{"name": "Bat", "slug": "bat", "take": "What you cannot see is not empty. It is full of information you haven't learned to read yet.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f5b_69c040780bc2e84e739d8dd3_bat.avif"}, {"name": "Bear", "slug": "bear", "take": "The most powerful thing you can do right now might be to go inward — and trust what you find there.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f69_69c0407aa092d12375d85958_bear.avif"}, {"name": "Beaver", "slug": "beaver", "take": "What you build changes the landscape for everything around you. Build accordingly.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f57_69c0407ae3e5a9bd0896c0fa_beaver.avif"}, {"name": "Bison", "slug": "bison", "take": "The storm does not move around you. You face it. That is the difference between you and everything else on the plain.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f60_69c0407ade5dd2da42d8e976_bison.avif"}, {"name": "Boar", "slug": "boar", "take": "What you face head-on cannot ambush you. The thing that terrifies you loses half its power the moment you charge toward it.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f66_69c0407a83c930b2bc60340d_boar.avif"}, {"name": "Butterfly", "slug": "butterfly", "take": "You are not late. You are exactly in the stage you need to be in.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f53_69c04078a0f923be92701ce9_butterfly.avif"}, {"name": "Camel", "slug": "camel", "take": "The capacity to carry what is needed across what looks like nothing is itself a form of abundance.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f6d_69c0407a799852e70e1e02ea_camel.avif"}, {"name": "Cat", "slug": "cat", "take": "You do not owe anyone your attention. Where you choose to rest it is your own affair.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f71_69c0407a3f5ac86fd29121c9_cat.avif"}, {"name": "Chameleon", "slug": "chameleon", "take": "Changing color is not inauthenticity. The question is who decides when to change.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f63_69c0407cc717fa2a9787e692_Chameleon.avif"}, {"name": "Cheetah", "slug": "cheetah", "take": "Speed is not about moving fast. It is about knowing exactly when to stop waiting and start.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f75_69c0407c284f167b2fdcdd2f_cheetah.avif"}, {"name": "Crane", "slug": "crane", "take": "Longevity is not just a matter of time. It is a quality of attention.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f7c_69c0407c3c1904ef5e305279_crane.avif"}, {"name": "Deer", "slug": "deer", "take": "Gentleness is not the absence of strength. It is strength that has learned when not to use itself.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f79_69c0407ded017708cb279c23_deer.avif"}, {"name": "Dog", "slug": "dog", "take": "The question is not whether you are loyal. The question is who deserves your loyalty.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec0b_69c0407ff17cb5b3ac7e7677_dog.avif"}, {"name": "Dolphin", "slug": "dolphin", "take": "Joy is not the absence of depth. It is what you find when you have been to the bottom and chosen to surface.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec13_69c0407e17361fdbdae8ae8a_dolphin.avif"}, {"name": "Eagle", "slug": "eagle", "take": "The highest flight is not escape. It is perspective earned through effort.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec1e_69c0407e3eeb93ac9d8c0883_eagle.avif"}, {"name": "Elephant", "slug": "elephant", "take": "Memory is not a passive record. It is the foundation on which everything you are now stands.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec32_69c0407e77fdc63e738f4beb_elephant.avif"}, {"name": "Elk", "slug": "elk", "take": "Your stamina is not measured by how fast you run but by how far you are willing to go without stopping.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec24_69c0407e97a8ce069ceddb60_elk.avif"}, {"name": "Falcon", "slug": "falcon", "take": "From this height, everything that confused you on the ground becomes perfectly clear.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec21_69c0407f01df7518443fe9fc_falcon.avif"}, {"name": "Flamingo", "slug": "flamingo", "take": "The color you are is not accidental. It is a result of what you've been feeding on.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec36_69c040823b2f9c365348f470_flamingo.avif"}, {"name": "Fox", "slug": "fox", "take": "The obvious path is the one everyone expects you to take. The interesting one is the one they never see coming.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec0e_69c040820f9a530ad346f2e1_fox.avif"}, {"name": "Frog", "slug": "frog", "take": "The rain you've been waiting for is already in the clouds. You can feel it.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec2c_69c0408100063208cfbf13e2_frog.avif"}, {"name": "Giraffe", "slug": "giraffe", "take": "What you can see from where you stand is not available to everyone. That matters.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec27_69c04082ce8b2c0a77c50cc9_giraffe.avif"}, {"name": "Goat", "slug": "goat", "take": "The mountain does not care about your comfort. Climb it anyway.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec19_69c040819b1a83eb380d2a21_goat.avif"}, {"name": "Hawk", "slug": "hawk", "take": "The message is already here. The question is whether you are paying enough attention to receive it.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec2f_69c0408425d5b7386825a1ba_hawk.avif"}, {"name": "Heron", "slug": "heron", "take": "Patience is not waiting. Patience is being completely present while you wait.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d423_69c04085799852e70e1e0371_heron.avif"}, {"name": "Horse", "slug": "horse", "take": "Freedom is not the absence of connection. It is the choice to run alongside someone without losing yourself.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d3f6_69c040860b6e8591dfc7246d_horse.avif"}, {"name": "Hummingbird", "slug": "hummingbird", "take": "To be this small and travel this far is not a contradiction — it is the whole point.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d3eb_69c04087f42307c7351bfee3_hummingbird.avif"}, {"name": "Jaguar", "slug": "jaguar", "take": "The darkness you fear is the same darkness that holds everything you have not yet become.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d40a_69c04086c33d4229eedb9cc0_jaguar.avif"}, {"name": "Leopard", "slug": "leopard", "take": "Invisibility is not about disappearing. It is about choosing with exquisite precision when and where to appear.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d400_69c04085454d0fd6a94095e8_leopard.avif"}, {"name": "Lion", "slug": "lion", "take": "Not every roar is aggression — some are simply the sound of a self coming into fullness.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d433_69c040889fef2c3609f988a5_lion.avif"}, {"name": "Lizard", "slug": "lizard", "take": "The dream you had is trying to tell you something. Are you listening?", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d414_69c0408905149a86357510d7_lizard.avif"}, {"name": "Moose", "slug": "moose", "take": "You do not need permission to take up space. You were built to be this large.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d41d_69c040899c00e4a366c913eb_moose.avif"}, {"name": "Otter", "slug": "otter", "take": "Play is not the opposite of seriousness. It is the most serious thing a body can do.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d41a_69c040895964aa5eed9c6223_otter.avif"}, {"name": "Owl", "slug": "owl", "take": "What you are beginning to see in the dark is not a threat — it is information you have been avoiding in the light.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d417_69c040893fa184eebc5e3ce9_owl.avif"}, {"name": "Panther", "slug": "panther", "take": "You are not the darkness. You are what moves through it without fear.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d3fd_69c040898383a3710d7d57e9_panther.avif"}, {"name": "Peacock", "slug": "peacock", "take": "Visibility is not vanity. Hiding is not humility.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d43c_69c0408bc155603048556eca_peacock.avif"}, {"name": "Rabbit", "slug": "rabbit", "take": "Fear is not your enemy. It is the oldest alarm system you have. The question is whether you still need it ringing.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d411_69c0408cd6b17ff9db5a2394_rabbit.avif"}, {"name": "Raccoon", "slug": "raccoon", "take": "The mask is not deception. It is the face you show the world while you figure out what you need.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d40d_69c0408d771df84eb073f5c7_raccoon.avif"}, {"name": "Ram", "slug": "ram", "take": "The obstacle is not in your way. You are built for the obstacle.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d439_69c0408d99dbab00614782d7_ram.avif"}, {"name": "Raven", "slug": "raven", "take": "Creation begins in the dark. Everything that exists was once nothing, and something chose to speak it into being.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d426_69c0408d214664fffae50dcd_raven.avif"}, {"name": "Snake", "slug": "snake", "take": "The skin is not who you are — it is what you have outgrown.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d420_69c0408d9fef2c3609f98901_snake.avif"}, {"name": "Squirrel", "slug": "squirrel", "take": "Gather what you need. But do not let the gathering become the whole of your life.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d42d_69c0408ddeb6c13192e38122_squirrel.avif"}, {"name": "Swan", "slug": "swan", "take": "Grace is not something you perform. It is something you become, after long practice.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d449_69c0408ec318c76bac67524c_swan.avif"}, {"name": "Tiger", "slug": "tiger", "take": "Your power does not need to roar. It needs only to walk into the room.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d430_69c0408f41c0de3b5f73d7b3_tiger.avif"}, {"name": "Turtle", "slug": "turtle", "take": "You are not behind. You are carrying your home on your back, and that changes the math of speed entirely.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d429_69c0408f9b78a612a5bc7e0a_turtle.avif"}, {"name": "Whale", "slug": "whale", "take": "The deepest truths are not found in the noise above but in the silence below.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d43f_69c0408fdf6f18fa945b78c3_whale.avif"}, {"name": "Wolf", "slug": "wolf", "take": "You are being called back to the pack — and to the wild intelligence that knows when to howl and when to go silent.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d443_69c0408e771df84eb073f608_wolf.avif"}, {"name": "Zebra", "slug": "zebra", "take": "You are not indistinguishable. You are unmistakable.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d436_69c040926e80d7233be20bdd_zebra.avif"}];
-const N = DATA.length;
+const N = DATA.length, TAU = Math.PI * 2, DEG = 180 / Math.PI;
+
+// ── tweak zone ──────────────────────────────────────────
+const TURN_SECONDS = 80;    // one full turn of the ring
+const BLADE = 22;           // how far each card is angled, so neighbours overlap like a fan
+const HOLD = 1.7;           // seconds the revealed card rests before it opens the page
+const HINT = 'touch a card, or let the star choose';
+// ────────────────────────────────────────────────────────
+
 const $ = id => document.getElementById(id);
-const stage = $('stage'), hint = $('hint'), again = $('again'), veil = $('veil'), glow = $('glow'), btn = $('shuffle');
+const stage = $('stage'), ringEl = $('ring'), hint = $('hint'), again = $('again'), veil = $('veil'), glow = $('glow'), btn = $('star');
+const hero = document.querySelector('.hero'), fold = document.querySelector('.fold');
 const STAR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M0 9.97C0 9.97 4.33 9.92 7.15 7C9.97 4.08 9.97 0 9.97 0C9.97 0 9.97 4.18 13 7C15.6 9.44 18.93 9.88 19.79 9.96C19.93 9.97 20 9.97 20 9.97C20 9.97 19.93 9.97 19.79 9.96C18.94 9.92 15.69 9.98 13 12.8C10.42 15.5 10.04 18.62 9.98 19.62C9.98 19.83 9.97 19.95 9.97 19.95C9.97 19.95 9.97 19.83 9.98 19.62C9.98 18.64 9.73 15.62 7.15 13.1C4.02 10.04 0 9.97 0 9.97Z"/></svg>';
 const CORNERS = ['tl','tr','bl','br'].map(c => '<i class="cn ' + c + '">' + STAR + '</i>').join('');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (reduce) gsap.globalTimeline.timeScale(4);
+const lerp = (a, b, t) => a + (b - a) * t;
+const wrap = a => a - TAU * Math.round(a / TAU);   // to -π…π
 
-let cards = [], order = [], state = 'idle', revealTl = null, pos = [];
+let cards = [], order = [], state = 'ring', tl = null, picked = null;
+let L = {};                        // layout, see fit()
+const spin = [0, 0];               // current angle of each tier
+let pace = 1, flick = 0;           // auto-turn speed (eased), leftover speed from a swipe
+let hot = null, focused = null, drag = null;
+const ring = {open: 0, burst: 0, fade: 1, boost: 0};
 
-function setHint(t) { gsap.to(hint, {opacity: 0, duration: .2, onComplete: () => { hint.textContent = t; gsap.to(hint, {opacity: 1, duration: .4}); }}); }
+function setHint(t) { gsap.killTweensOf(hint); gsap.to(hint, {opacity: 0, duration: .2, onComplete: () => { hint.textContent = t; gsap.to(hint, {opacity: 1, duration: .4}); }}); }
 
+function newOrder() {
+  order = DATA.map((_, i) => i);
+  for (let i = N - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+}
+
+const BLANK = '<i class="cn">' + STAR + '</i>';
+const LETTERS = '<span class="letters" aria-hidden="true"><b><i>T</i><i>O</i></b><b><i>T</i><i>E</i></b><b><i>M</i></b></span>';
 function build() {
-  if (revealTl) revealTl.kill();
-  gsap.killTweensOf(glow);
-  gsap.set(glow, {opacity: 0});
-  cards.forEach(c => { gsap.killTweensOf(c); c.remove(); });
-  cards = [];
   for (let i = 0; i < N; i++) {
     const el = document.createElement('div');
     el.className = 'card';
-    el.style.zIndex = i + 1;
-    el.innerHTML = '<div class="lift"><div class="inner"><div class="face front">' + CORNERS + '<span class="word">TOTEM</span></div><div class="face back"></div></div></div>';
-    stage.appendChild(el);
-    gsap.set(el.querySelector('.inner'), {transformPerspective: 1400});
-    cards.push(el);
+    el.tabIndex = 0;
+    el.setAttribute('role', 'button');
+    el.setAttribute('aria-label', 'Face-down card ' + (i + 1) + ' of ' + N);
+    el.innerHTML = '<div class="face front">' + CORNERS + LETTERS + '</div><div class="face back blank">' + BLANK + '</div>';
+    ringEl.appendChild(el);
+    const c = {el, i, hover: 0, pose: null};
+    el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hot = c; });
+    el.addEventListener('pointerleave', () => { if (hot === c) hot = null; });
+    el.addEventListener('focus', () => { if (el.matches(':focus-visible')) { focused = c; bringToFront(c, .7); } });
+    el.addEventListener('blur', () => { if (focused === c) focused = null; });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); press(c); } });
+    // clicks without a pointer come from screen readers; touches are handled on the stage
+    el.addEventListener('click', e => { if (e.detail === 0) press(c); });
+    cards.push(c);
   }
-  stack(true);
 }
 
-// how far the deck sits above the stage's centre, so it starts close under the heading
-const TOP_GAP = 32;   // 2rem between the heading and the cards
-const STACK = (N - 1) * .5; // the deck's thickness in px (each card sits .5px above the one below)
-const hero = document.querySelector('.hero'), fold = document.querySelector('.fold');
-let fitScale = .6;
-// Centre the heading + deck block vertically in the first screen,
-// with a 2rem gutter between them.
+// ── layout: fit the ring into the space under the heading ──
 function fit() {
-  hero.style.paddingTop = '0px';
-  const F = fold.clientHeight, h = hero.offsetHeight, W = stage.clientWidth;
-  const minPad = 24;
-  fitScale = Math.max(.3, Math.min(.7, (F - h - TOP_GAP - STACK - 2 * minPad) / 480, W * .55 / 288));
-  const pad = Math.max(minPad, (F - h - TOP_GAP - 480 * fitScale - STACK) / 2);
-  hero.style.paddingTop = pad + 'px';
-}
-function deckY(s) { return -Math.max(0, stage.clientHeight / 2 - 480 * s / 2 - TOP_GAP) + STACK; }
-function deckScale() { return fitScale; }
+  const W = fold.clientWidth, H = fold.clientHeight, small = W < 720;
+  const tiers = small ? 2 : 1, per = N / tiers;
+  const R = small ? Math.min(W * .5, 260) : Math.min(W * .41, 640);
+  const P = R * (small ? 4 : 2.6);
+  const near = P / (P - R), far = P / (P + R);
+  hero.style.paddingTop = Math.max(22, Math.min(64, H * .055)) + 'px';
+  const top = hero.offsetHeight + (small ? 14 : 22), room = Math.max(160, H - top - 26);
 
-function stack(instant) {
-  const s = deckScale();
-  cards.forEach((c, i) => {
-    const v = {x: (Math.random() - .5) * 4, y: deckY(s) - i * .5, rotation: (Math.random() - .5) * 3, scale: s, skewX: 0, opacity: 1, filter: 'blur(0px)'};
-    instant ? gsap.set(c, v) : gsap.to(c, {...v, duration: .5, ease: 'power2.inOut'});
-  });
-}
-
-function layout() {
-  const W = stage.clientWidth, H = stage.clientHeight;
-  const rows = W < 720 ? 2 : 1;
-  const per = Math.ceil(N / rows);
-  const cardW = rows === 1 ? Math.max(72, Math.min(120, W * .09)) : Math.max(54, Math.min(84, W * .16));
-  const s = cardW / 288;
-  const usable = Math.min(W - 40, 1240) - cardW;
-  const arc = rows === 1 ? Math.min(90, H * .14) : Math.min(36, H * .06);
-  const gap = rows === 1 ? 0 : 480 * s * .8 + 24;
-  const out = [];
-  for (let i = 0; i < N; i++) {
-    const r = Math.floor(i / per), k = i % per, cnt = Math.min(per, N - r * per);
-    const t = cnt > 1 ? k / (cnt - 1) : .5, u = 2 * t - 1;
-    out.push({x: -usable / 2 + usable * t, y: arc * u * u - arc / 2 + (r - (rows - 1) / 2) * gap, rotation: u * (rows === 1 ? 18 : 12), scale: s});
+  // the largest card whose ring still fits, top and bottom
+  let best;
+  for (let h = R * (small ? .7 : .31); h > 40; h -= 2) {
+    const gap = h * .1, half = tiers === 2 ? h + gap / 2 : h / 2;
+    const dip = small ? Math.min(R * .17, room * .1) : Math.min(R * .24, room * .22);         // how low the near side hangs
+    const up = Math.max(far * (dip + half), near * (half - dip), half), down = near * (dip + half);
+    best = {h, gap, dip, up, down};
+    if (up + down <= room) break;
   }
-  // lift the whole spread up so its top sits just under the heading
-  let top = Infinity;
-  out.forEach(p => { top = Math.min(top, p.y - 480 * p.scale / 2 - 20 * p.scale); });
-  const lift = Math.min(0, (-H / 2 + TOP_GAP) - top);
-  out.forEach(p => { p.y += lift; });
-  return out;
+  const cy = top + (room - best.up - best.down) / 2 + best.up;
+  L = {W, H, R, P, tiers, per, s: best.h / 480, step: TAU / per, tilt: Math.asin(best.dip / R), cy,
+       tierY: tiers === 2 ? [-(best.h + best.gap) / 2, (best.h + best.gap) / 2] : [0]};
+  stage.style.perspective = P + 'px';
+  stage.style.perspectiveOrigin = '50% ' + cy + 'px';
 }
 
-function shuffle() {
-  if (state === 'busy' || state === 'leaving') return;
-  if (state === 'reveal') build();
-  state = 'busy';
-  again.style.visibility = 'hidden';
-  cards.forEach(c => { c.classList.remove('pickable'); c.removeAttribute('tabindex'); c.onclick = c.onkeydown = c.onmouseenter = c.onmouseleave = null; gsap.set(c.querySelector('.lift'), {y: 0}); });
-  setHint('shuffling…');
+const tierOf = c => c.i % L.tiers;
+const dirOf = t => t ? -1 : 1;     // on phones the two rings turn against each other
+const angleOf = c => spin[tierOf(c)] + Math.floor(c.i / L.tiers) * L.step;
 
-  order = DATA.map((_, i) => i);
-  for (let i = N - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+function poseOf(c) {
+  const a = angleOf(c), st = Math.sin(L.tilt), ct = Math.cos(L.tilt);
+  const r = L.R * lerp(.08, 1, ring.open) * (1 + ring.burst * .75);
+  const x = r * Math.sin(a), z = r * Math.cos(a), y = L.tierY[tierOf(c)];
+  return {x, y: y * ct + z * st, z: z * ct - y * st, tilt: -L.tilt * DEG, ry: wrap(a) * DEG + BLADE, s: L.s * (1 + c.hover * .1)};
+}
+function place(c, p) {
+  c.el.style.transform = 'translate3d(' + p.x.toFixed(2) + 'px,' + (L.cy + p.y).toFixed(2) + 'px,' + p.z.toFixed(2) + 'px) rotateX(' + p.tilt.toFixed(2) + 'deg) rotateY(' + p.ry.toFixed(2) + 'deg) scale(' + p.s.toFixed(4) + ')';
+}
 
-  pos = layout();
-  const s = deckScale(), half = Math.floor(N / 2);
-  const left = cards.slice(0, half), right = cards.slice(half);
-  const tl = gsap.timeline({onComplete: ready});
-
-  // gather (if the deck was spread) and riffle twice
-  tl.to(cards, {x: 0, y: (i) => deckY(s) - i * .5, rotation: 0, scale: s, skewX: 0, opacity: 1, filter: 'blur(0px)', duration: .45, ease: 'power2.inOut', stagger: {each: .006, from: 'end'}});
-  for (let r = 0; r < 2; r++) {
-    tl.to(left, {x: -190 * s, rotation: -7, duration: .28, ease: 'power2.out'}, '+=0.05')
-      .to(right, {x: 190 * s, rotation: 7, duration: .28, ease: 'power2.out'}, '<')
-      .to(cards, {x: () => (Math.random() - .5) * 6, rotation: () => (Math.random() - .5) * 4, duration: .24, ease: 'power2.in', stagger: {each: .007, from: 'random'}});
+function frame(time, ms) {
+  const dt = Math.min(.05, ms / 1000);
+  const calm = hot || focused || drag || state !== 'ring';
+  pace += ((calm ? (focused || drag || state !== 'ring' ? 0 : .12) : 1) - pace) * Math.min(1, dt * 4);
+  flick *= Math.exp(-dt * 2.2);
+  for (let t = 0; t < L.tiers; t++) {
+    spin[t] += dt * ((reduce ? 0 : pace * TAU / TURN_SECONDS * dirOf(t)) + flick + ring.boost * dirOf(t));
   }
-  // the deck slides to where the spread starts
-  tl.to(cards, {x: pos[0].x, y: (i) => pos[0].y - i * .4, rotation: pos[0].rotation, scale: pos[0].scale, duration: .55, ease: 'power3.inOut', stagger: .003}, '+=0.1');
-
-  // the smear: cards peel off one by one, blurred and skewed as they slide
-  tl.addLabel('spread', '+=0.05');
-  cards.forEach((c, i) => {
-    const p = pos[i], at = 'spread+=' + (i * .024).toFixed(3);
-    tl.to(c, {x: p.x, y: p.y, rotation: p.rotation, scale: p.scale, duration: .75, ease: 'power3.out'}, at);
-    tl.fromTo(c, {skewX: -22, filter: 'blur(5px)'}, {skewX: 0, filter: 'blur(0px)', duration: .6, ease: 'power2.out', immediateRender: false}, at);
-  });
+  for (const c of cards) {
+    if (c === picked && c.pose) { place(c, c.pose); continue; }
+    c.hover += ((hot === c && state === 'ring' && !drag ? 1 : 0) - c.hover) * Math.min(1, dt * 9);
+    c.el.classList.toggle('hot', hot === c && state === 'ring');
+    const p = poseOf(c);
+    place(c, p);
+    const depth = (1 - Math.cos(angleOf(c))) / 2;       // 0 near, 1 far
+    c.el.style.setProperty('--d', (depth * .5).toFixed(3));
+    c.el.style.setProperty('--o', (ring.fade * Math.min(1, ring.open * 1.6)).toFixed(3));
+  }
 }
 
-function ready() {
-  state = 'spread';
-  setHint('choose the card that calls to you');
-  again.style.visibility = 'visible';
-  cards.forEach((c, i) => {
-    const lift = c.querySelector('.lift');
-    c.classList.add('pickable');
-    c.tabIndex = 0;
-    c.setAttribute('role', 'button');
-    c.setAttribute('aria-label', 'Card ' + (i + 1));
-    c.onmouseenter = () => { if (state === 'spread') gsap.to(lift, {y: -70, duration: .3, ease: 'power2.out'}); };
-    c.onmouseleave = () => { if (state === 'spread') gsap.to(lift, {y: 0, duration: .35, ease: 'power2.out'}); };
-    c.onclick = () => pick(i);
-    c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(i); } };
-  });
+function open() {
+  gsap.killTweensOf(ring);
+  Object.assign(ring, {open: 0, burst: 0, fade: 1, boost: reduce ? 0 : 1.5});
+  gsap.to(ring, {open: 1, duration: 2.2, ease: 'power3.out'});
+  gsap.to(ring, {boost: 0, duration: 2.6, ease: 'power2.out'});
 }
 
-function pick(i) {
-  if (state !== 'spread') return;
+// turn the card's tier until that card is the nearest one
+let turning = null;
+function bringToFront(c, duration, turns) {
+  if (turning) turning.kill();
+  gsap.killTweensOf(ring, 'boost');
+  ring.boost = 0;
+  const t = tierOf(c), by = -wrap(angleOf(c)) + (turns || 0) * TAU * dirOf(t);
+  flick = 0;
+  const v = {k: 0}; let done = 0;
+  return turning = gsap.to(v, {k: 1, duration, ease: turns ? 'power2.inOut' : 'power2.out', onUpdate: () => {
+    const step = v.k - done; done = v.k;
+    for (let q = 0; q < L.tiers; q++) spin[q] += step * by * (q === t ? 1 : -1);
+  }});
+}
+
+// ── choosing ──
+function press(c) {
+  if (state === 'reveal' && c === picked) return enter(c);
+  if (state !== 'ring') return;
+  choose(c);
+}
+
+function chooseRandom() {
+  if (state !== 'ring') return;
+  state = 'seeking';
+  hot = null;
+  setHint('the stars are choosing…');
+  const c = cards[Math.floor(Math.random() * N)];
+  preload(c);
+  tl = gsap.timeline();
+  tl.add(bringToFront(c, reduce ? .3 : 2.6, reduce ? 0 : 1)).add(() => choose(c), '+=.1');
+}
+
+function preload(c) {
+  const d = DATA[order[c.i]];
+  if (window.TotemModel) TotemModel.load(d.slug).catch(() => {});
+  else new Image().src = d.img;
+}
+// the live model, or the still picture where 3D isn't available
+function putAnimal(d, back, zoom) {
+  const slot = back.querySelector('.slot');
+  const still = () => { slot.innerHTML = '<img alt="" src="' + esc(d.img) + '">'; };
+  if (window.TotemModel) TotemModel.show(d.slug, back, slot, zoom).catch(still);
+  else still();
+}
+
+function choose(c) {
+  if (turning) turning.kill();
+  const d = DATA[order[c.i]], back = c.el.querySelector('.back');
+  preload(c);
   state = 'reveal';
-  const c = cards[i], d = DATA[order[i]];
-  c.querySelector('.back').innerHTML = CORNERS + '<img alt="' + esc(d.name) + ' constellation" src="' + esc(d.img) + '"><div class="txt"><p class="name">' + esc(d.name) + '</p><p class="take">' + esc(d.take) + '</p></div>';
-  c.style.zIndex = 1000;
-  cards.forEach(x => { x.classList.remove('pickable'); x.removeAttribute('tabindex'); x.onmouseenter = x.onmouseleave = null; });
-  c.onclick = () => go(d);
-  c.style.cursor = 'pointer';
-  setHint(' ');
-  const full = Math.min(1, stage.clientHeight * .88 / 480, stage.clientWidth * .85 / 288);
-  gsap.set(glow, {scale: full * .85});
-  const others = cards.filter(x => x !== c);
+  picked = c;
+  hot = focused = null;
+  stage.classList.add('chosen');
+  c.el.classList.add('picked');
+  c.el.classList.remove('hot');
+  c.pose = poseOf(c);
+  setHint('\u00a0');
 
-  revealTl = gsap.timeline();
-  revealTl.to(others, {y: '+=160', opacity: 0, filter: 'blur(6px)', duration: .6, ease: 'power2.in', stagger: {each: .012, from: i}}, 0)
-    .to(c.querySelector('.lift'), {y: 0, duration: .3}, 0)
-    .to(c, {x: 0, y: 0, rotation: 0, skewX: 0, scale: full, duration: .9, ease: 'power3.inOut'}, .15)
-    .to(c.querySelector('.inner'), {rotationY: 180, duration: .85, ease: 'power3.inOut'}, '+=0.1')
-    .to(glow, {opacity: .9, scale: full * 1.08, duration: 1, ease: 'sine.out'}, '-=0.45')
+  // the middle of the screen, in front of the ring. `scaleAt` undoes the perspective there.
+  const z = L.R * 1.05, k = L.P / (L.P - z), scaleAt = s => s / k;
+  const y = (L.H / 2 - L.cy) / k;
+  const full = Math.min(1.15, L.H * .74 / 480, L.W * .8 / 288);
+  gsap.set(glow, {scale: full * .8, opacity: 0});
+
+  if (tl) tl.kill();
+  tl = gsap.timeline();
+  // the others drift outwards and dissolve
+  tl.to(ring, {burst: 1, duration: 1.5, ease: 'power2.in'}, 0)
+    .to(ring, {fade: 0, duration: 1.1, ease: 'power1.in'}, .1)
+    .to(ring, {boost: reduce ? 0 : .7, duration: 1.2, ease: 'power2.in'}, 0)
+    .to(hero, {opacity: 0, duration: .7, ease: 'power1.inOut'}, 0)
+    // 1. to the centre, still face down
+    .to(c.pose, {x: 0, y, z, tilt: 0, ry: 0, s: scaleAt(full * .62), duration: 1.15, ease: 'power3.inOut'}, 0)
+    .to(c.el, {'--d': 0, duration: .8}, 0)
+    // 2. the animal is only put on the card now, while its back is hidden
     .add(() => {
-      setHint('your totem is the ' + d.name.toLowerCase());
-      gsap.to(glow, {opacity: .5, scale: full * .95, duration: 2.2, ease: 'sine.inOut', repeat: -1, yoyo: true});
+      back.classList.remove('blank');
+      back.innerHTML = CORNERS + '<div class="slot"></div><div class="txt"><p class="name">' + esc(d.name) + '</p><p class="take">' + esc(d.take) + '</p></div>';
+      putAnimal(d, back, full);
     })
-    .add(() => go(d), '+=2.4');
+    .to(c.pose, {ry: 180, duration: 1.25, ease: 'power2.inOut'}, '+=.12')
+    // 3. and it grows as it turns
+    .to(c.pose, {s: scaleAt(full), duration: 1.3, ease: 'power2.inOut'}, '<.25')
+    .to(glow, {opacity: .65, scale: full * 1.15, duration: 1.2, ease: 'sine.out'}, '<.2')
+    .add(() => {
+      c.el.setAttribute('aria-label', 'Your totem is the ' + d.name + '. Open its page');
+      gsap.to(glow, {opacity: .4, scale: full, duration: 2, ease: 'sine.inOut', repeat: -1, yoyo: true});
+      gsap.to(again, {autoAlpha: 1, duration: .5});
+    })
+    .add(() => enter(c), '+=' + HOLD);
 }
 
-function go(d) {
-  if (state === 'leaving') return;
+// the card comes towards the visitor until they are inside it, then the page opens
+function enter(c) {
+  if (state !== 'reveal') return;
+  if (c.pose.ry < 179) return;     // still turning
   state = 'leaving';
-  if (revealTl) revealTl.kill();
-  veil.textContent = 'opening the ' + d.name.toLowerCase() + '…';
-  gsap.to(veil, {opacity: 1, duration: .8, ease: 'power2.inOut', onComplete: () => { location.href = 'totems/' + d.slug + '.html'; }});
+  if (tl) tl.kill();
+  gsap.killTweensOf([glow, again]);
+  gsap.set(again, {autoAlpha: 0});
+  const d = DATA[order[c.i]];
+  tl = gsap.timeline({onComplete: () => { location.href = 'totems/' + d.slug + '.html'; }});
+  tl.to(c.pose, {s: c.pose.s * (reduce ? 1 : 3.4), duration: 1.25, ease: 'power3.in'}, 0)
+    .to(glow, {opacity: 0, duration: .9}, 0)
+    .to(veil, {opacity: 1, duration: .8, ease: 'power2.in'}, .45);
 }
 
-btn.addEventListener('click', shuffle);
-again.addEventListener('click', () => { if (state === 'leaving') { gsap.killTweensOf(veil); gsap.set(veil, {opacity: 0}); state = 'reveal'; } shuffle(); });
-addEventListener('resize', () => { fit(); if (state === 'spread') { pos = layout(); cards.forEach((c, i) => gsap.set(c, pos[i])); } else if (state === 'idle') stack(true); });
+function reset() {
+  if (tl) tl.kill();
+  gsap.killTweensOf([glow, veil, again, hero, hint]);
+  gsap.set([glow, veil], {opacity: 0});
+  gsap.set(again, {autoAlpha: 0});
+  gsap.to(hero, {opacity: 1, duration: .6});
+  gsap.set(hint, {opacity: 1});
+  hint.textContent = HINT;
+  if (picked) {
+    const c = picked, back = c.el.querySelector('.back');
+    back.classList.add('blank');
+    if (window.TotemModel) TotemModel.hide();
+    back.innerHTML = BLANK;
+    c.el.classList.remove('picked');
+    c.el.setAttribute('aria-label', 'Face-down card ' + (c.i + 1) + ' of ' + N);
+    c.pose = null;
+  }
+  picked = hot = focused = drag = null;
+  flick = 0;
+  stage.classList.remove('chosen', 'dragging');
+  newOrder();
+  state = 'ring';
+  fit();
+  open();
+}
+
+// ── touch: a tap picks the card, a sideways swipe turns the ring ──
+stage.addEventListener('pointerdown', e => {
+  if (e.button || !e.isPrimary || e.target === again) return;
+  const el = e.target.closest('.card');
+  drag = {id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, t: e.timeStamp, v: 0, moved: false, card: cards.find(c => c.el === el)};
+  if (state === 'ring') { flick = 0; if (drag.card) preload(drag.card); }
+});
+addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.moved && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 9) { drag.moved = true; drag.x = e.clientX; if (state === 'ring') stage.classList.add('dragging'); }
+  if (!drag.moved || state !== 'ring') return;
+  const da = (e.clientX - drag.x) / (L.R * 1.3), dt = Math.max(.004, (e.timeStamp - drag.t) / 1000);
+  for (let t = 0; t < L.tiers; t++) spin[t] += da;
+  drag.v = lerp(drag.v, da / dt, .4);
+  drag.x = e.clientX; drag.t = e.timeStamp;
+});
+function release(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const g = drag;
+  drag = null;
+  stage.classList.remove('dragging');
+  if (e.type === 'pointercancel') return;
+  if (g.moved) { if (state === 'ring' && e.timeStamp - g.t < 90) flick = Math.max(-4, Math.min(4, g.v)); }
+  else if (g.card) press(g.card);
+}
+addEventListener('pointerup', release);
+addEventListener('pointercancel', release);
+
+btn.addEventListener('click', chooseRandom);
+again.addEventListener('click', reset);
+let lastW = 0;
+addEventListener('resize', () => {
+  if (state === 'ring') { fit(); lastW = L.W; }
+  else if (fold.clientWidth !== lastW && state !== 'leaving') { lastW = fold.clientWidth; reset(); }
+});
 // coming back with the browser's Back button: clear the veil and start over
-addEventListener('pageshow', e => { if (e.persisted) { gsap.set(veil, {opacity: 0}); state = 'idle'; again.style.visibility = 'hidden'; hint.textContent = 'press the star to shuffle the deck'; build(); } });
-fit();
+addEventListener('pageshow', e => { if (e.persisted) reset(); });
+
 build();
-// the heading's height changes once the web font arrives: re-centre then
-if (document.fonts) document.fonts.ready.then(() => { fit(); if (state === 'idle') stack(true); });
+newOrder();
+fit();
+lastW = L.W;
+hint.textContent = HINT;
+gsap.ticker.add(frame);
+open();
+// the heading's height changes once the web font arrives: fit again then
+if (document.fonts) document.fonts.ready.then(() => { if (state === 'ring') fit(); });
 }
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script src="js/card-model.js"></script>
 <script src="js/night-sky.js"></script>
 <script src="js/totem-audio.js"></script>
 </body>
