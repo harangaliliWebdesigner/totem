@@ -9,10 +9,10 @@
   <link href="css/totem-6a3a4d.webflow.css" rel="stylesheet" type="text/css">
   <meta content="TOTEM" property="og:title">
   <meta content="Let your spirit animal find you" name="description">
-  <link href="images/webclip.png" rel="apple-touch-icon">
+  <link href="images/webclip.png?v=2" rel="apple-touch-icon">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-M3RRBSP514"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-M3RRBSP514');</script>
-<link href="images/favicon.ico" rel="shortcut icon" type="image/x-icon">
+<link href="images/favicon.ico?v=2" rel="icon" sizes="32x32"><link href="images/favicon.svg?v=2" rel="icon" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;1,400&display=swap" rel="stylesheet">
@@ -74,12 +74,14 @@ body{background:var(--night) fixed #000}
 .face{background:#000 var(--night)}
 .front{transition:border-color .3s,box-shadow .3s}
 /* TO / TE / M, filling the card */
-.letters{position:absolute;inset:0;padding:20px 20px 22px;display:flex;flex-direction:column;justify-content:space-between;font-size:182px;color:#cbd4e573}
+.letters{position:absolute;inset:0;padding:52px 40px 54px;display:flex;flex-direction:column;justify-content:space-between;font-size:150px;color:#b4c6f02e}
 .letters i{font-style:normal}
 .letters b{display:flex;justify-content:space-between;align-items:center;font-weight:400;line-height:1;height:.745em}
-.letters .cn{position:static;width:58px;height:58px;margin-right:14px;color:inherit;opacity:1}
+.letters .cn{position:static;width:44px;height:44px;margin-right:12px;color:inherit;opacity:1}
 /* the live 3D animal: a clear canvas over the whole card */
 .model{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* the other side: one small star */
+.back.blank>.cn{position:static;width:64px;height:64px;opacity:.55}
 .slot{width:100%;height:270px;flex:none}
 .slot img{height:100%;background:none;mix-blend-mode:screen}
 .back .txt,.back .cn{z-index:1}
@@ -175,6 +177,7 @@ function newOrder() {
   for (let i = N - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
 }
 
+const BLANK = '<i class="cn">' + STAR + '</i>';
 const LETTERS = '<span class="letters" aria-hidden="true"><b><i>T</i><i>O</i></b><b><i>T</i><i>E</i></b><b><i>M</i><i class="cn">' + STAR + '</i></b></span>';
 function build() {
   for (let i = 0; i < N; i++) {
@@ -183,7 +186,7 @@ function build() {
     el.tabIndex = 0;
     el.setAttribute('role', 'button');
     el.setAttribute('aria-label', 'Face-down card ' + (i + 1) + ' of ' + N);
-    el.innerHTML = '<div class="face front">' + LETTERS + '</div><div class="face back blank">' + LETTERS + '</div>';
+    el.innerHTML = '<div class="face front">' + LETTERS + '</div><div class="face back blank">' + BLANK + '</div>';
     ringEl.appendChild(el);
     const c = {el, i, hover: 0, pose: null};
     el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hot = c; });
@@ -384,7 +387,7 @@ function reset() {
     const c = picked, back = c.el.querySelector('.back');
     back.classList.add('blank');
     if (window.TotemModel) TotemModel.hide();
-    back.innerHTML = LETTERS;
+    back.innerHTML = BLANK;
     c.el.classList.remove('picked');
     c.el.setAttribute('aria-label', 'Face-down card ' + (c.i + 1) + ' of ' + N);
     c.pose = null;
