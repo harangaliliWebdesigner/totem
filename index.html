@@ -160,6 +160,7 @@ const N = DATA.length, TAU = Math.PI * 2, DEG = 180 / Math.PI;
 // ── tweak zone ──────────────────────────────────────────
 const TURN_SECONDS = 80;    // one full turn of the ring
 const BLADE = 22;           // how far each card is angled, so neighbours overlap like a fan
+const RAY = .62;            // brightness of the ray of light, 0 to 1
 const HOLD = 1.7;           // seconds the revealed card rests before it opens the page
 const HINT = 'touch a card, or let the star choose';
 // ────────────────────────────────────────────────────────
@@ -233,8 +234,8 @@ function fit() {
   const cy = top + (room - best.up - best.down) / 2 + best.up;
   L = {W, H, R, P, tiers, per, s: best.h / 480, step: TAU / per, tilt: Math.asin(best.dip / R), cy,
        tierY: tiers === 2 ? [-(best.h + best.gap) / 2, (best.h + best.gap) / 2] : [0]};
-  // the ray runs from just under the heading to below the ring
-  const rayTop = hero.offsetHeight - 4;
+  // the ray runs from a little below the heading to below the ring
+  const rayTop = hero.offsetHeight + (small ? 20 : 36);
   ray.style.height = H - rayTop + 'px';
   ray.style.transform = 'translate3d(0,' + rayTop + 'px,0)';
   stage.style.perspective = P + 'px';
@@ -264,7 +265,7 @@ function frame(time, ms) {
     spin[t] += dt * ((reduce ? 0 : pace * TAU / TURN_SECONDS * dirOf(t)) + flick + ring.boost * dirOf(t));
   }
   // it breathes very slightly, and goes out with the ring when a card is chosen
-  ray.style.opacity = (ring.fade * ring.open * (reduce ? .9 : .88 + .12 * Math.sin(time * .9))).toFixed(3);
+  ray.style.opacity = (ring.fade * ring.open * RAY * (reduce ? .9 : .9 + .1 * Math.sin(time * .9))).toFixed(3);
   for (const c of cards) {
     if (c === picked && c.pose) { place(c, c.pose); continue; }
     c.hover += ((hot === c && state === 'ring' && !drag ? 1 : 0) - c.hover) * Math.min(1, dt * 9);
