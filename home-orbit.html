@@ -50,7 +50,9 @@ html,body{margin:0;background:#000;color:var(--pale);font-family:Merriweather,se
 .tl{top:10px;left:10px}.tr{top:10px;right:10px}.bl{bottom:10px;left:10px}.br{bottom:10px;right:10px}
 .veil{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:50;display:flex;align-items:center;justify-content:center;font-style:italic;letter-spacing:2px;font-size:18px;color:var(--pale80)}
 .c-page_wrapper{row-gap:0;padding-top:0;background:transparent;position:relative;z-index:1}
-body{background:radial-gradient(ellipse 120% 80% at 50% 25%,#0b1633 0%,#050a18 40%,#000 80%) fixed #000}
+/* the black behind the 3D models on the animal pages, used for the sky and the cards alike */
+:root{--night:radial-gradient(circle at 50% 50%,#050a14 0%,#000 100%)}
+body{background:var(--night) fixed #000}
 #sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
 .note{font-size:12px;text-align:center;color:#cbd4e566;padding:10px 16px 24px}
 .fold{position:relative}
@@ -69,10 +71,20 @@ body{background:radial-gradient(ellipse 120% 80% at 50% 25%,#0b1633 0%,#050a18 4
 .face{opacity:var(--o,1)}
 .face::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#01030a;opacity:var(--d,0);pointer-events:none}
 .front,.back.blank{border-color:#4479df80;border-width:2px}
+.face{background:#000 var(--night)}
 .front{transition:border-color .3s,box-shadow .3s}
+/* TO / TE / M, filling the card */
+.letters{position:absolute;inset:0;padding:20px 20px 22px;display:flex;flex-direction:column;justify-content:space-between;font-size:182px;color:#cbd4e573}
+.letters i{font-style:normal}
+.letters b{display:flex;justify-content:space-between;align-items:center;font-weight:400;line-height:1;height:.745em}
+.letters .cn{position:static;width:58px;height:58px;margin-right:14px;color:inherit;opacity:1}
+/* the live 3D animal: a clear canvas over the whole card */
+.model{position:absolute;inset:0;width:100%;height:100%;display:block}
+.slot{width:100%;height:270px;flex:none}
+.slot img{height:100%;background:none;mix-blend-mode:screen}
+.back .txt,.back .cn{z-index:1}
+.back .txt{position:relative}
 .card.hot .front,.card:focus-visible .front{border-color:#cbd4e5;box-shadow:0 0 60px #4479df99}
-.back.blank{background:radial-gradient(circle at 50% 50%,#0a1430 0%,#000 72%)}
-.back.blank .cn{position:static;width:64px;height:64px;opacity:.55}
 .glow{z-index:0}
 .again{z-index:20}
 </style>
@@ -163,7 +175,7 @@ function newOrder() {
   for (let i = N - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
 }
 
-const BLANK = '<i class="cn">' + STAR + '</i>';
+const LETTERS = '<span class="letters" aria-hidden="true"><b><i>T</i><i>O</i></b><b><i>T</i><i>E</i></b><b><i>M</i><i class="cn">' + STAR + '</i></b></span>';
 function build() {
   for (let i = 0; i < N; i++) {
     const el = document.createElement('div');
@@ -171,7 +183,7 @@ function build() {
     el.tabIndex = 0;
     el.setAttribute('role', 'button');
     el.setAttribute('aria-label', 'Face-down card ' + (i + 1) + ' of ' + N);
-    el.innerHTML = '<div class="face front">' + CORNERS + '<span class="word">TOTEM</span></div><div class="face back blank">' + BLANK + '</div>';
+    el.innerHTML = '<div class="face front">' + LETTERS + '</div><div class="face back blank">' + LETTERS + '</div>';
     ringEl.appendChild(el);
     const c = {el, i, hover: 0, pose: null};
     el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hot = c; });
@@ -285,7 +297,18 @@ function chooseRandom() {
   tl.add(bringToFront(c, reduce ? .3 : 2.6, reduce ? 0 : 1)).add(() => choose(c), '+=.1');
 }
 
-function preload(c) { new Image().src = DATA[order[c.i]].img; }
+function preload(c) {
+  const d = DATA[order[c.i]];
+  if (window.TotemModel) TotemModel.load(d.slug).catch(() => {});
+  else new Image().src = d.img;
+}
+// the live model, or the still picture where 3D isn't available
+function putAnimal(d, back, zoom) {
+  const slot = back.querySelector('.slot');
+  const still = () => { slot.innerHTML = '<img alt="" src="' + esc(d.img) + '">'; };
+  if (window.TotemModel) TotemModel.show(d.slug, back, slot, zoom).catch(still);
+  else still();
+}
 
 function choose(c) {
   if (turning) turning.kill();
@@ -319,15 +342,16 @@ function choose(c) {
     // 2. the animal is only put on the card now, while its back is hidden
     .add(() => {
       back.classList.remove('blank');
-      back.innerHTML = CORNERS + '<img alt="' + esc(d.name) + ' constellation" src="' + esc(d.img) + '"><div class="txt"><p class="name">' + esc(d.name) + '</p><p class="take">' + esc(d.take) + '</p></div>';
+      back.innerHTML = CORNERS + '<div class="slot"></div><div class="txt"><p class="name">' + esc(d.name) + '</p><p class="take">' + esc(d.take) + '</p></div>';
+      putAnimal(d, back, full);
     })
     .to(c.pose, {ry: 180, duration: 1.25, ease: 'power2.inOut'}, '+=.12')
     // 3. and it grows as it turns
     .to(c.pose, {s: scaleAt(full), duration: 1.3, ease: 'power2.inOut'}, '<.25')
-    .to(glow, {opacity: .9, scale: full * 1.15, duration: 1.2, ease: 'sine.out'}, '<.2')
+    .to(glow, {opacity: .65, scale: full * 1.15, duration: 1.2, ease: 'sine.out'}, '<.2')
     .add(() => {
       c.el.setAttribute('aria-label', 'Your totem is the ' + d.name + '. Open its page');
-      gsap.to(glow, {opacity: .5, scale: full, duration: 2, ease: 'sine.inOut', repeat: -1, yoyo: true});
+      gsap.to(glow, {opacity: .4, scale: full, duration: 2, ease: 'sine.inOut', repeat: -1, yoyo: true});
       gsap.to(again, {autoAlpha: 1, duration: .5});
     })
     .add(() => enter(c), '+=' + HOLD);
@@ -359,7 +383,8 @@ function reset() {
   if (picked) {
     const c = picked, back = c.el.querySelector('.back');
     back.classList.add('blank');
-    back.innerHTML = BLANK;
+    if (window.TotemModel) TotemModel.hide();
+    back.innerHTML = LETTERS;
     c.el.classList.remove('picked');
     c.el.setAttribute('aria-label', 'Face-down card ' + (c.i + 1) + ' of ' + N);
     c.pose = null;
@@ -423,6 +448,7 @@ if (document.fonts) document.fonts.ready.then(() => { if (state === 'ring') fit(
 }
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script src="js/card-model.js"></script>
 <script src="js/night-sky.js"></script>
 <script src="js/totem-audio.js"></script>
 </body>

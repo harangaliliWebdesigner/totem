@@ -42,3 +42,6 @@
 @media screen and (max-width: 767px) { .ask { width: 100%; margin-right: 0; padding: 1.25rem 1.25rem 1.5rem; } }
 @media (prefers-reduced-motion: reduce) { .ask-pop, .ask-send { transition: none; } .ask-pop.is-loading .ask-who::after { animation: none; } }
 @media print { .ask { display: none !important; } }
+
+/* the glow behind the 3D model fades out before the panel's edges, so its black runs into the page's black */
+#totem-canvas-container { background: radial-gradient(closest-side, #050a14 0%, #000 100%) !important; }
