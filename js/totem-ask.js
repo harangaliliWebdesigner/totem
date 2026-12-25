@@ -1,4 +1,4 @@
-/* TOTEM — "ask [animal] a question": sends the question to /api/ask
+/* TOTEM — "Ask [Animal] a question:": sends the question to /api/ask
    and shows the totem's answer in a popup under the field. */
 document.addEventListener('DOMContentLoaded', function () {
   var form = document.querySelector('[data-ask]');
