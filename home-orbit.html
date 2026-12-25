@@ -73,11 +73,10 @@ body{background:var(--night) fixed #000}
 .front,.back.blank{border-color:#4479df80;border-width:2px}
 .face{background:#000 var(--night)}
 .front{transition:border-color .3s,box-shadow .3s}
-/* TO / TE / M, filling the card */
-.letters{position:absolute;inset:0;padding:52px 40px 54px;display:flex;flex-direction:column;justify-content:space-between;font-size:150px;color:#b4c6f02e}
+/* TO / TE / M, small and pale in the middle of the card */
+.letters{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:68px;color:#cbd4e529}
 .letters i{font-style:normal}
-.letters b{display:flex;justify-content:space-between;align-items:center;font-weight:400;line-height:1;height:.745em}
-.letters .cn{position:static;width:44px;height:44px;margin-right:12px;color:inherit;opacity:1}
+.letters b{display:flex;justify-content:space-between;width:104px;font-weight:400;line-height:1;height:.745em;align-items:center}
 /* the live 3D animal: a clear canvas over the whole card */
 .model{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* the other side: one small star */
@@ -178,7 +177,7 @@ function newOrder() {
 }
 
 const BLANK = '<i class="cn">' + STAR + '</i>';
-const LETTERS = '<span class="letters" aria-hidden="true"><b><i>T</i><i>O</i></b><b><i>T</i><i>E</i></b><b><i>M</i><i class="cn">' + STAR + '</i></b></span>';
+const LETTERS = '<span class="letters" aria-hidden="true"><b><i>T</i><i>O</i></b><b><i>T</i><i>E</i></b><b><i>M</i></b></span>';
 function build() {
   for (let i = 0; i < N; i++) {
     const el = document.createElement('div');
