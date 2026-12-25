@@ -31,6 +31,7 @@
   <link href="css/totem-page.css" rel="stylesheet" type="text/css">
 </head>
 <body>
+  <canvas id="sky" aria-hidden="true"></canvas>
   <div class="c-main">
     <div class="global_style w-embed">
       <style>
@@ -419,10 +420,6 @@ a {
         </section>
       </div>
       <div class="w-layout-vflex flex-block-7">
-        <div data-poster-url="videos/stars-slow_poster.0000000.jpg" data-video-urls="videos/stars-slow_mp4.mp4,videos/stars-slow_webm.webm" data-autoplay="true" data-loop="true" data-wf-ignore="true" class="background-video-3 w-background-video w-background-video-atom"><video id="1c28bad4-3170-4398-c432-06d393d430ea-video" autoplay="" loop="" style="background-image:url(&quot;videos/stars-slow_poster.0000000.jpg&quot;)" muted="" playsinline="" data-wf-ignore="true" data-object-fit="cover">
-            <source src="videos/stars-slow_mp4.mp4" data-wf-ignore="true">
-            <source src="videos/stars-slow_webm.webm" data-wf-ignore="true">
-          </video></div>
         <section class="section-footer">
           <div class="w-layout-blockcontainer c-animal_footer-container w-container">
             <div class="w-dyn-list">
@@ -620,6 +617,7 @@ document.addEventListener("DOMContentLoaded", function () {
   input.value = totemValue;
 });
 </script>
+  <script src="js/night-sky.js"></script>
   <script src="js/totem-share.js"></script>
   <script src="js/totem-ask.js"></script>
   <script src="js/totem-audio.js"></script>
