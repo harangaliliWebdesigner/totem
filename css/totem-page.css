@@ -43,10 +43,10 @@
 @media (prefers-reduced-motion: reduce) { .ask-pop, .ask-send { transition: none; } .ask-pop.is-loading .ask-who::after { animation: none; } }
 @media print { .ask { display: none !important; } }
 
-/* ── the home screen's moving night sky (js/night-sky.js) behind the whole page ── */
+/* ── the home screen's moving stars (js/night-sky.js), dimmer and without constellations, behind the whole page ── */
 @media screen {
   body { background: radial-gradient(circle at 50% 50%, #050a14 0%, #000 100%) fixed #000; }
-  #sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: block; }
+  #sky { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: block; opacity: .4; }
   /* everything that used to paint its own black lets the sky through */
   .c-page_wrapper.totem, .right-col, .embed-container { background-color: transparent; }
   #totem-canvas-container { background: none !important; }

@@ -84,7 +84,8 @@
 
   // ── zodiac ring ──
   var ring = new T.Group();
-  ZODIAC.forEach(function (z, i) {
+  // <canvas id="sky" data-constellations="off"> shows the stars alone (animal pages)
+  if (canvas.dataset.constellations !== 'off') ZODIAC.forEach(function (z, i) {
     var cx = 0, cy = 0;
     z.p.forEach(function (q) { cx += q[0]; cy += q[1]; });
     cx /= z.p.length; cy /= z.p.length;
