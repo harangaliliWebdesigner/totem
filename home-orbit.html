@@ -77,6 +77,9 @@ body{background:var(--night) fixed #000}
 .letters{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:68px;color:#cbd4e529}
 .letters i{font-style:normal}
 .letters b{display:flex;justify-content:space-between;width:104px;font-weight:400;line-height:1;height:.745em;align-items:center}
+.letters b:last-child{justify-content:center}
+.front .cn{width:20px;height:20px;opacity:.6}
+.front .tl,.front .tr{top:16px}.front .bl,.front .br{bottom:16px}.front .tl,.front .bl{left:16px}.front .tr,.front .br{right:16px}
 /* the live 3D animal: a clear canvas over the whole card */
 .model{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* the other side: one small star */
@@ -185,7 +188,7 @@ function build() {
     el.tabIndex = 0;
     el.setAttribute('role', 'button');
     el.setAttribute('aria-label', 'Face-down card ' + (i + 1) + ' of ' + N);
-    el.innerHTML = '<div class="face front">' + LETTERS + '</div><div class="face back blank">' + BLANK + '</div>';
+    el.innerHTML = '<div class="face front">' + CORNERS + LETTERS + '</div><div class="face back blank">' + BLANK + '</div>';
     ringEl.appendChild(el);
     const c = {el, i, hover: 0, pose: null};
     el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') hot = c; });
