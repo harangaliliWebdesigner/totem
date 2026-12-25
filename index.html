@@ -74,7 +74,8 @@ body{background:var(--night) fixed #000}
 .face{background:#000 var(--night)}
 .front{transition:border-color .3s,box-shadow .3s}
 /* TO / TE / M, small and pale in the middle of the card */
-.letters{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:68px;color:#cbd4e529}
+.letters{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:68px;color:#cbd4e529;transition:color .35s}
+.card.hot .letters,.card:focus-visible .letters,.card.picked .letters{color:#cbd4e5}
 .letters i{font-style:normal}
 .letters b{display:flex;justify-content:space-between;width:104px;font-weight:400;line-height:1;height:.745em;align-items:center}
 .letters b:last-child{justify-content:center}
@@ -82,6 +83,12 @@ body{background:var(--night) fixed #000}
 .front .cn{width:20px;height:20px;opacity:.16;transition:opacity .35s}
 .card.hot .front .cn,.card:focus-visible .front .cn,.card.picked .front .cn{opacity:1}
 .front .tl,.front .tr{top:16px}.front .bl,.front .br{bottom:16px}.front .tl,.front .bl{left:16px}.front .tr,.front .br{right:16px}
+/* the ray of light on the axis the cards turn around: a thin bright heart in a soft
+   blue halo, both fading to nothing on every side. Cards in front pass before it. */
+.ray{position:absolute;left:50%;top:0;width:180px;margin-left:-90px;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,#eaf1ff00 0%,#eaf1ff40 28%,#f6f9ffe6 50%,#eaf1ff40 72%,#eaf1ff00 100%) 50% 0/12px 100% no-repeat,
+    linear-gradient(90deg,#6f9bff00 0%,#6f9bff08 20%,#7fa6ff1f 36%,#a5c1ff5c 50%,#7fa6ff1f 64%,#6f9bff08 80%,#6f9bff00 100%);
+  -webkit-mask-image:linear-gradient(transparent 0%,#0005 7%,#000 20%,#000 45%,#0006 85%,transparent 100%);mask-image:linear-gradient(transparent 0%,#0005 7%,#000 20%,#000 45%,#0006 85%,transparent 100%)}
 /* the live 3D animal: a clear canvas over the whole card */
 .model{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* the other side: one small star */
@@ -111,7 +118,7 @@ body{background:var(--night) fixed #000}
 <section class="stage" id="stage">
   <button class="again" id="again">return to the circle</button>
   <div class="glow" id="glow"></div>
-  <div class="ring" id="ring"></div>
+  <div class="ring" id="ring"><div class="ray" id="ray" aria-hidden="true"></div></div>
 </section>
 </div>
 <div class="w-layout-vflex flex-block-7">
@@ -158,7 +165,7 @@ const HINT = 'touch a card, or let the star choose';
 // ────────────────────────────────────────────────────────
 
 const $ = id => document.getElementById(id);
-const stage = $('stage'), ringEl = $('ring'), hint = $('hint'), again = $('again'), veil = $('veil'), glow = $('glow'), btn = $('star');
+const stage = $('stage'), ringEl = $('ring'), ray = $('ray'), hint = $('hint'), again = $('again'), veil = $('veil'), glow = $('glow'), btn = $('star');
 const hero = document.querySelector('.hero'), fold = document.querySelector('.fold');
 const STAR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M0 9.97C0 9.97 4.33 9.92 7.15 7C9.97 4.08 9.97 0 9.97 0C9.97 0 9.97 4.18 13 7C15.6 9.44 18.93 9.88 19.79 9.96C19.93 9.97 20 9.97 20 9.97C20 9.97 19.93 9.97 19.79 9.96C18.94 9.92 15.69 9.98 13 12.8C10.42 15.5 10.04 18.62 9.98 19.62C9.98 19.83 9.97 19.95 9.97 19.95C9.97 19.95 9.97 19.83 9.98 19.62C9.98 18.64 9.73 15.62 7.15 13.1C4.02 10.04 0 9.97 0 9.97Z"/></svg>';
 const CORNERS = ['tl','tr','bl','br'].map(c => '<i class="cn ' + c + '">' + STAR + '</i>').join('');
@@ -226,6 +233,10 @@ function fit() {
   const cy = top + (room - best.up - best.down) / 2 + best.up;
   L = {W, H, R, P, tiers, per, s: best.h / 480, step: TAU / per, tilt: Math.asin(best.dip / R), cy,
        tierY: tiers === 2 ? [-(best.h + best.gap) / 2, (best.h + best.gap) / 2] : [0]};
+  // the ray runs from just under the heading to below the ring
+  const rayTop = hero.offsetHeight - 4;
+  ray.style.height = H - rayTop + 'px';
+  ray.style.transform = 'translate3d(0,' + rayTop + 'px,0)';
   stage.style.perspective = P + 'px';
   stage.style.perspectiveOrigin = '50% ' + cy + 'px';
 }
@@ -252,6 +263,8 @@ function frame(time, ms) {
   for (let t = 0; t < L.tiers; t++) {
     spin[t] += dt * ((reduce ? 0 : pace * TAU / TURN_SECONDS * dirOf(t)) + flick + ring.boost * dirOf(t));
   }
+  // it breathes very slightly, and goes out with the ring when a card is chosen
+  ray.style.opacity = (ring.fade * ring.open * (reduce ? .9 : .88 + .12 * Math.sin(time * .9))).toFixed(3);
   for (const c of cards) {
     if (c === picked && c.pose) { place(c, c.pose); continue; }
     c.hover += ((hot === c && state === 'ring' && !drag ? 1 : 0) - c.hover) * Math.min(1, dt * 9);
