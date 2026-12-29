@@ -14,6 +14,7 @@
   var SWAY_SECONDS = 11;   // one full turn there and back
   var REST = 0.12;         // the angle they turn around
   var FINGERS = 1;         // how much the fingers move, 0 = still
+  var ANIMAL_SIZE = 0.52, ANIMAL_SIZE_PHONE = 0.66;   // 1 = fills all the room above the hand
   var ANIMAL_SWAY = 0.45;  // how far the animals turn to each side
   var STARS = 1, LINES = 0.34;   // brightness
   // ────────────────────────────────────────────────────────
@@ -172,7 +173,7 @@
         model.traverse(function (o) {
           if (!o.material) return;
           o.material = o.material.clone();
-          o.material.userData = { size: o.material.size, opacity: Math.min(1, o.material.opacity * (o.isPoints ? 1 : 1.25)) };
+          o.material.userData = { size: o.material.size, opacity: Math.min(1, o.material.opacity * (o.isPoints ? 1 : 0.9)) };
           o.material.opacity = 0;
           mats.push(o.material);
         });
@@ -208,12 +209,14 @@
     var under = middle - tall * 0.246 - gap;
     high = Math.min(high, under - above);
     var broad = phone ? 92 : tall * 0.86;
+    // they float a little above the palm
+    var size = phone ? ANIMAL_SIZE_PHONE : ANIMAL_SIZE, float = under - high * (0.12 + size / 2);
     var perPx = DIST / (H / 2);        // turns a star's size in css pixels into the material's size
     hands.forEach(function (h, i) {
       h.turn.position.x = -h.side * x;
       h.y = H / 2 - middle;
       h.turn.scale.setScalar(tall / TALL);
-      spots[i] = { x: -h.side * Math.min(W / 2 - broad / 2 - 6, x + tall * 0.08), y: H / 2 - (under - high / 2), w: broad, h: high, dot: phone ? 0.5 : 0.72, perPx: perPx };
+      spots[i] = { x: -h.side * Math.min(W / 2 - broad / 2 - 6, x + tall * 0.08), y: H / 2 - float, w: broad * size, h: high * size, dot: phone ? 0.4 : 0.5, perPx: perPx };
       place(i);
     });
     // smaller hands get smaller stars
@@ -235,7 +238,7 @@
       var show = Math.min(1, (now - a.born) / 1800);
       a.mats.forEach(function (m) { m.opacity = m.userData.opacity * show; });
       a.model.rotation.set(a.u.restX, a.u.restY + ANIMAL_SWAY * Math.sin(s * 0.5 + i * 2), 0);
-      a.model.position.y = spots[i].y + Math.sin(s * 0.9 + i * 1.6) * (spots[i].h > 80 ? 4 : 2) * (reduce ? 0 : 1);
+      a.model.position.y = spots[i].y + Math.sin(s * 0.9 + i * 1.6) * (spots[i].h > 45 ? 4 : 2) * (reduce ? 0 : 1);
     });
     renderer.render(scene, camera);
   }
