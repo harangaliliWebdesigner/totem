@@ -14,8 +14,9 @@
   var SWAY_SECONDS = 11;   // one full turn there and back
   var REST = 0.12;         // the angle they turn around
   var FINGERS = 1;         // how much the fingers move, 0 = still
-  var ANIMAL_SIZE = 0.42, ANIMAL_SIZE_PHONE = 0.54;   // 1 = fills all the room above the hand
+  var ANIMAL_SIZE = 0.37, ANIMAL_SIZE_PHONE = 0.48;   // 1 = fills all the room above the hand
   var ANIMAL_LIFT = 0.32;  // how high they float above the palm, as a part of that room
+  var ANIMAL_OUT = [0.19, 0.30];   // how far towards the screen's edge, left and right: not quite the same
   var ANIMAL_SWAY = 0.45;  // how far the animals turn to each side
   var STARS = 1, LINES = 0.34;   // brightness
   // ────────────────────────────────────────────────────────
@@ -217,7 +218,7 @@
       h.turn.position.x = -h.side * x;
       h.y = H / 2 - middle;
       h.turn.scale.setScalar(tall / TALL);
-      spots[i] = { x: -h.side * Math.min(W / 2 - broad / 2 - 6, x + tall * 0.08), y: H / 2 - float, w: broad * size, h: high * size, dot: phone ? 0.36 : 0.44, perPx: perPx };
+      spots[i] = { x: -h.side * Math.min(W / 2 - broad * size / 2 - 8, x + tall * ANIMAL_OUT[i]), y: H / 2 - float, w: broad * size, h: high * size, dot: phone ? 0.34 : 0.41, perPx: perPx };
       place(i);
     });
     // smaller hands get smaller stars
