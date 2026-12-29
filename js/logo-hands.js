@@ -16,6 +16,8 @@
   var REST = 0.12;         // the angle they turn around
   var FINGERS = 1;         // how much the fingers move, 0 = still
   var ANIMAL_SIZE = 0.37, ANIMAL_SIZE_PHONE = 0.48;   // 1 = fills all the room above the hand
+  var ANIMAL_DOWN = 75;    // how far below the top of the screen they may drift, in pixels
+  var ANIMAL_IN = 0.6;     // how far in from the side: 0 = right at the edge, 1 = up to the hand
   var ANIMAL_APART = 0.45;  // how different the heights of the two animals must be, as a part of the room there is
   var ANIMAL_SWAY = 0.45;  // how far the animals turn to each side
   var STARS = 1, LINES = 0.34;   // brightness
@@ -189,24 +191,23 @@
     pick(1);
   })();
 
-  // Where the animals float: anywhere between the hand and the corner of the screen, clear
+  // Where the animals float: near the upper corners, freer sideways than in height, clear
   // of the hand and of the sound button. The dice are thrown once per load, so that
   // resizing the window doesn't make them jump.
   var DICE = [];
   for (var d = 0; d < 400; d++) DICE.push([Math.random(), Math.random(), Math.random(), Math.random()]);
   function scatter(W, H, hw, hh, inner, handEdge, handTop, button) {
-    var top = hh + 16, low = H - hh - 12, far = W / 2 - hw - 14;
-    inner = Math.min(inner, far);
+    var top = hh + 16, low = top + Math.max(55, Math.min(ANIMAL_DOWN, H * 0.2)), far = W / 2 - hw - 14;
+    inner = Math.min(far, Math.max(inner, far - Math.max(60, (far - inner) * ANIMAL_IN)));
     function spot(i, u, v) {
-      var out = inner + (far - inner) * Math.pow(u, 0.6), x = W / 2 + (i ? out : -out), y = top + (low - top) * v;
+      var out = inner + (far - inner) * Math.pow(u, 0.8), x = W / 2 + (i ? out : -out), y = top + (low - top) * v;
       if (out - hw < handEdge && y + hh > handTop - 6) return null;
       if (i && x + hw > W - button - 10 && y - hh < 68) return null;
       return { x: x, y: y, out: out };
     }
-    var free = W > 1100 ? low - top : Math.max(20, handTop - hh - top);    // beside the hands there is only room on wide screens
     for (var ease = 1; ease >= 0; ease -= 0.2) for (var k = 0; k < DICE.length; k++) {
       var q = DICE[k], a = spot(0, q[0], q[1]), b = spot(1, q[2], q[3]);
-      if (a && b && Math.abs(a.y - b.y) >= ANIMAL_APART * ease * free && Math.abs(a.out - b.out) >= 0.25 * ease * (far - inner)) return [a, b];
+      if (a && b && Math.abs(a.y - b.y) >= ANIMAL_APART * ease * (low - top) && Math.abs(a.out - b.out) >= 0.25 * ease * (far - inner)) return [a, b];
     }
     return [{ x: W / 2 - far, y: top }, { x: W / 2 + far, y: Math.max(top, 74 + hh) }];
   }
