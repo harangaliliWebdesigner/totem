@@ -1,5 +1,6 @@
 /* TOTEM — two open hands holding up the logo on the home page, and an animal
-   floating above each of them. The two animals are picked at random on every load.
+   floating near each upper corner. The animals and their places are picked at random on
+   every load, always at clearly different heights.
    The hands are drawn like the animals: soft stars on the surface of a 3D shape,
    joined by thin blue lines. A black body inside each hand hides the stars on its far
    side, so the fingers read clearly. The right hand mirrors the left one, with its own
@@ -15,8 +16,7 @@
   var REST = 0.12;         // the angle they turn around
   var FINGERS = 1;         // how much the fingers move, 0 = still
   var ANIMAL_SIZE = 0.37, ANIMAL_SIZE_PHONE = 0.48;   // 1 = fills all the room above the hand
-  var ANIMAL_LIFT = 0.32;  // how high they float above the palm, as a part of that room
-  var ANIMAL_OUT = [0.19, 0.30];   // how far towards the screen's edge, left and right: not quite the same
+  var ANIMAL_APART = 0.45;  // how different the heights of the two animals must be, as a part of the room there is
   var ANIMAL_SWAY = 0.45;  // how far the animals turn to each side
   var STARS = 1, LINES = 0.34;   // brightness
   // ────────────────────────────────────────────────────────
@@ -189,6 +189,28 @@
     pick(1);
   })();
 
+  // Where the animals float: anywhere between the hand and the corner of the screen, clear
+  // of the hand and of the sound button. The dice are thrown once per load, so that
+  // resizing the window doesn't make them jump.
+  var DICE = [];
+  for (var d = 0; d < 400; d++) DICE.push([Math.random(), Math.random(), Math.random(), Math.random()]);
+  function scatter(W, H, hw, hh, inner, handEdge, handTop, button) {
+    var top = hh + 16, low = H - hh - 12, far = W / 2 - hw - 14;
+    inner = Math.min(inner, far);
+    function spot(i, u, v) {
+      var out = inner + (far - inner) * Math.pow(u, 0.6), x = W / 2 + (i ? out : -out), y = top + (low - top) * v;
+      if (out - hw < handEdge && y + hh > handTop - 6) return null;
+      if (i && x + hw > W - button - 10 && y - hh < 68) return null;
+      return { x: x, y: y, out: out };
+    }
+    var free = W > 1100 ? low - top : Math.max(20, handTop - hh - top);    // beside the hands there is only room on wide screens
+    for (var ease = 1; ease >= 0; ease -= 0.2) for (var k = 0; k < DICE.length; k++) {
+      var q = DICE[k], a = spot(0, q[0], q[1]), b = spot(1, q[2], q[3]);
+      if (a && b && Math.abs(a.y - b.y) >= ANIMAL_APART * ease * free && Math.abs(a.out - b.out) >= 0.25 * ease * (far - inner)) return [a, b];
+    }
+    return [{ x: W / 2 - far, y: top }, { x: W / 2 + far, y: Math.max(top, 74 + hh) }];
+  }
+
   // one css pixel = one unit, so the hands can be placed against the logo
   function fit() {
     var W = hero.clientWidth, full = hero.offsetHeight, H = full + 60, phone = W < 720;
@@ -211,14 +233,14 @@
     var under = middle - tall * 0.246 - gap;
     high = Math.min(high, under - above);
     var broad = phone ? 92 : tall * 0.86;
-    // they float a little above the palm
-    var size = phone ? ANIMAL_SIZE_PHONE : ANIMAL_SIZE, float = under - high * (ANIMAL_LIFT + size / 2);
+    var size = phone ? ANIMAL_SIZE_PHONE : ANIMAL_SIZE;
+    var at = scatter(W, H, broad * size / 2, high * size / 2, x + tall * 0.12, x + tall * 0.56, middle - tall * 0.27, phone ? 64 : 150);
     var perPx = DIST / (H / 2);        // turns a star's size in css pixels into the material's size
     hands.forEach(function (h, i) {
       h.turn.position.x = -h.side * x;
       h.y = H / 2 - middle;
       h.turn.scale.setScalar(tall / TALL);
-      spots[i] = { x: -h.side * Math.min(W / 2 - broad * size / 2 - 8, x + tall * ANIMAL_OUT[i]), y: H / 2 - float, w: broad * size, h: high * size, dot: phone ? 0.34 : 0.41, perPx: perPx };
+      spots[i] = { x: at[i].x - W / 2, y: H / 2 - at[i].y, w: broad * size, h: high * size, dot: phone ? 0.34 : 0.41, perPx: perPx };
       place(i);
     });
     // smaller hands get smaller stars
@@ -240,7 +262,7 @@
       var show = Math.min(1, (now - a.born) / 1800);
       a.mats.forEach(function (m) { m.opacity = m.userData.opacity * show; });
       a.model.rotation.set(a.u.restX, a.u.restY + ANIMAL_SWAY * Math.sin(s * 0.5 + i * 2), 0);
-      a.model.position.y = spots[i].y + Math.sin(s * 0.9 + i * 1.6) * (spots[i].h > 45 ? 4 : 2) * (reduce ? 0 : 1);
+      a.model.position.y = spots[i].y + Math.sin(s * 0.9 + i * 1.6) * (spots[i].h > 40 ? 4 : 2) * (reduce ? 0 : 1);
     });
     renderer.render(scene, camera);
   }
