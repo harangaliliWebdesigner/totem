@@ -111,6 +111,8 @@ body{background:var(--night) fixed #000}
 .card.hot .front,.card:focus-visible .front{border-color:#cbd4e5;box-shadow:0 0 60px #4479df99}
 .glow{z-index:0}
 .again{z-index:20}
+/* the sound button makes room for the animal in the upper right corner; js/logo-hands.js measures it */
+body .snd{top:var(--snd-top,18px);right:var(--snd-right,18px)}
 </style>
 </head>
 <body>
@@ -239,7 +241,7 @@ function fit() {
   const near = P / (P - R), far = P / (P + R);
   // on narrower screens the hands' animals need room under the sound button (js/logo-hands.js)
   hero.style.paddingTop = Math.max(22, Math.min(64, H * .055)) + (small ? 64 : W < 1100 ? 44 : 0) + 'px';
-  const top = hero.offsetHeight + (small ? 14 : 22), room = Math.max(160, H - top - 26);
+  const top = hero.offsetHeight + (small ? 14 : 22), room = Math.max(160, H - top - (small ? 60 : 26));   // phones: room for the animals in the lower corners
 
   // the largest card whose ring still fits, top and bottom
   let best;

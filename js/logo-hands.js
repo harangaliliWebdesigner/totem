@@ -1,5 +1,5 @@
 /* TOTEM — two open hands holding up the logo on the home page, and an animal
-   floating near each upper corner, mirrored. The animals are picked at random on every load.
+   floating in each corner of the screen. The animals are picked at random on every load.
    The hands are drawn like the animals: soft stars on the surface of a 3D shape,
    joined by thin blue lines. A black body inside each hand hides the stars on its far
    side, so the fingers read clearly. The right hand mirrors the left one, with its own
@@ -7,6 +7,7 @@
    their names from the links to their pages in the footer. */
 (function () {
   var T = window.THREE, hero = document.querySelector('.hero'), title = document.querySelector('.title');
+  var fold = document.querySelector('.fold') || hero;
   if (!T || !hero || !title) return;
 
   // ── tweak zone ──────────────────────────────────────────
@@ -15,7 +16,7 @@
   var REST = 0.12;         // the angle they turn around
   var FINGERS = 1;         // how much the fingers move, 0 = still
   var ANIMAL_SIZE = 0.37, ANIMAL_SIZE_PHONE = 0.48;   // 1 = fills all the room above the hand
-  var ANIMAL_TOP = 88, ANIMAL_SIDE = 84, ANIMAL_SIDE_PHONE = 36;   // from the top and the side of the screen, in pixels. The sound button ends at 62
+  var ANIMAL_PAD = 2;      // their distance from the edges of the screen, in rem
   var ANIMAL_SWAY = 0.45;  // how far the animals turn to each side
   var STARS = 1, LINES = 0.34;   // brightness
   // ────────────────────────────────────────────────────────
@@ -54,7 +55,7 @@
   canvas.className = 'hands';
   canvas.setAttribute('aria-hidden', 'true');
   hero.insertBefore(canvas, hero.firstChild);
-  var scene = new T.Scene(), camera = new T.PerspectiveCamera(30, 1, 10, 6000), DIST = 1400;
+  var scene = new T.Scene(), camera = new T.PerspectiveCamera(30, 1, 1000, 9000), DIST = 4000;
   camera.position.z = DIST;
 
   // same soft star as on the animals
@@ -152,7 +153,7 @@
   var hands = [hand(1, 0), hand(-1, 1)];
 
   // ── the animals ──
-  var animals = [null, null], spots = [null, null];
+  var animals = [], spots = [];              // top left, top right, bottom left, bottom right
   function place(i) {
     var a = animals[i], s = spots[i];
     if (!a || !s) return;
@@ -186,26 +187,26 @@
         canvas.dataset['animal' + i] = slug;
       }).catch(function () { pick(i); });
     }
-    pick(0);
-    pick(1);
+    for (var i = 0; i < 4; i++) pick(i);
   })();
 
   // one css pixel = one unit, so the hands can be placed against the logo
   function fit() {
     var W = hero.clientWidth, full = hero.offsetHeight, H = full + 60, phone = W < 720;
-    canvas.style.height = H + 'px';
-    renderer.setPixelRatio(Math.min(3, Math.max(2, window.devicePixelRatio || 1)));
-    renderer.setSize(W, H, false);
-    camera.aspect = W / H;
+    var screen = Math.max(H, fold.clientHeight);      // the canvas covers the first screen, down to the lower corners
+    canvas.style.height = screen + 'px';
+    renderer.setPixelRatio(Math.min(phone ? 2.5 : 2, Math.max(1.5, window.devicePixelRatio || 1)));
+    renderer.setSize(W, screen, false);
+    // the camera looks straight at the heading, so the hands aren't seen from below
     camera.fov = 2 * Math.atan(H / 2 / DIST) * 180 / Math.PI;
-    camera.updateProjectionMatrix();
+    camera.aspect = W / H;
+    camera.setViewOffset(W, H, 0, 0, W, screen);
     var range = document.createRange();
     function widthOf(el) { range.selectNodeContents(el); return el ? range.getBoundingClientRect().width : 0; }
     // on phones the hands reach up to the logo itself, elsewhere they also clear the line under it
     var word = phone ? widthOf(title) : Math.max(widthOf(title), widthOf(hero.querySelector('.catch')));
     var tall = phone ? Math.min(125, (W - word) * 0.6) : Math.min(full * 0.72, (W - word) * 0.34);
     var x = word / 2 + (phone ? 8 : Math.max(26, W * 0.03)) + tall * 0.525;
-    // the animals stay clear of the sound button, which is close to them on narrower screens
     var above = W < 1100 ? 60 : 16, gap = phone ? 28 : 10, high = phone ? 58 : 150;
     // the palm is a quarter of the hand's height above its middle
     var middle = phone ? above + high + gap + tall * 0.246 : full + 26 - tall * 0.5;
@@ -213,15 +214,24 @@
     high = Math.min(high, under - above);
     var broad = phone ? 92 : tall * 0.86;
     var size = phone ? ANIMAL_SIZE_PHONE : ANIMAL_SIZE;
-    // mirrored, close to the upper corners and just below the height of the sound button
-    var out = W / 2 - Math.max(phone ? ANIMAL_SIDE_PHONE : ANIMAL_SIDE, broad * size / 2 + 12), down = ANIMAL_TOP - (phone ? 24 : W < 1100 ? 14 : 0) + high * size / 2;
-    var perPx = DIST / (H / 2);        // turns a star's size in css pixels into the material's size
-    hands.forEach(function (h, i) {
+    var wide = broad * size, tallest = high * size;
+    var pad = ANIMAL_PAD * parseFloat(getComputedStyle(document.documentElement).fontSize);
+    // on this page the sound button moves in beside the animal of its corner (.snd in index.html)
+    document.documentElement.style.setProperty('--snd-right', Math.round(pad + wide + 14) + 'px');
+    document.documentElement.style.setProperty('--snd-top', Math.round(pad + tallest / 2 - 22) + 'px');
+    for (var c = 0; c < 4; c++) {
+      spots[c] = {
+        x: (c % 2 ? 1 : -1) * (W / 2 - pad - wide / 2),
+        y: H / 2 - (c < 2 ? pad + tallest / 2 : screen - pad - tallest / 2),
+        w: wide, h: tallest, dot: phone ? 0.34 : 0.41, perPx: DIST / (screen / 2)
+      };
+      place(c);
+    }
+    var perPx = DIST / (screen / 2);        // turns a star's size in css pixels into the material's size
+    hands.forEach(function (h) {
       h.turn.position.x = -h.side * x;
       h.y = H / 2 - middle;
       h.turn.scale.setScalar(tall / TALL);
-      spots[i] = { x: -h.side * out, y: H / 2 - down, w: broad * size, h: high * size, dot: phone ? 0.34 : 0.41, perPx: perPx };
-      place(i);
     });
     // smaller hands get smaller stars
     var k = Math.min(1, Math.max(0.5, tall / 260));
@@ -242,8 +252,8 @@
       h.turn.rotation.y = h.side * (REST + SWAY * Math.sin(t + i * 0.5));
       h.turn.position.y = h.y + Math.sin(t * 0.7 + i) * (reduce ? 0 : 3);
       h.fingers.forEach(function (f) { f.joint.rotation.z = FINGERS * f.bend[0] * Math.sin(s * Math.PI * 2 / f.bend[1] + f.phase) * (reduce ? 0 : 1); });
-      var a = animals[i];
-      if (!a) return;
+    });
+    animals.forEach(function (a, i) {
       a.born = a.born || now;                  // one that loads late still fades in
       var show = Math.min(reveal.animals, (now - a.born) / 1800);
       a.model.visible = show > 0;
@@ -253,7 +263,9 @@
     });
     renderer.render(scene, camera);
   }
-  new ResizeObserver(fit).observe(hero);
+  var sizes = new ResizeObserver(fit);
+  sizes.observe(hero);
+  sizes.observe(fold);
   new IntersectionObserver(function (e) {
     visible = e[e.length - 1].isIntersecting;
     if (visible && !raf) raf = requestAnimationFrame(draw);
