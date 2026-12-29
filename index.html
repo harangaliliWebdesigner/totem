@@ -172,6 +172,8 @@ const N = DATA.length, TAU = Math.PI * 2, DEG = 180 / Math.PI;
 const TURN_SECONDS = 80;    // one full turn of the ring
 const BLADE = 22;           // how far each card is angled, so neighbours overlap like a fan
 const RAY = .5;             // brightness of the ray of light, 0 to 1
+const DAWN = 3.2;           // seconds for the cards' appearance to travel once around the ring
+const DISSOLVE = 1.3;       // seconds each card takes to dissolve in
 const HOLD = 1.7;           // seconds the revealed card rests before it opens the page
 const HINT = 'touch a card, or let the star choose';
 // ────────────────────────────────────────────────────────
@@ -191,7 +193,8 @@ let L = {};                        // layout, see fit()
 const spin = [0, 0];               // current angle of each tier
 let pace = 1, flick = 0;           // auto-turn speed (eased), leftover speed from a swipe
 let hot = null, focused = null, drag = null;
-const ring = {open: 0, burst: 0, fade: 1, boost: 0};
+let dawnFrom = [0, 0];             // the place on each tier where the cards start to appear
+const ring = {dawn: 0, burst: 0, fade: 1, boost: 0};
 
 function setHint(t) { gsap.killTweensOf(hint); gsap.to(hint, {opacity: 0, duration: .2, onComplete: () => { hint.textContent = t; gsap.to(hint, {opacity: 1, duration: .4}); }}); }
 
@@ -260,7 +263,7 @@ const angleOf = c => spin[tierOf(c)] + Math.floor(c.i / L.tiers) * L.step;
 
 function poseOf(c) {
   const a = angleOf(c), st = Math.sin(L.tilt), ct = Math.cos(L.tilt);
-  const r = L.R * lerp(.08, 1, ring.open) * (1 + ring.burst * .75);
+  const r = L.R * (1 + ring.burst * .75);
   const x = r * Math.sin(a), z = r * Math.cos(a), y = L.tierY[tierOf(c)];
   return {x, y: y * ct + z * st, z: z * ct - y * st, tilt: -L.tilt * DEG, ry: wrap(a) * DEG + BLADE, s: L.s * (1 + c.hover * .1)};
 }
@@ -277,7 +280,7 @@ function frame(time, ms) {
     spin[t] += dt * ((reduce ? 0 : pace * TAU / TURN_SECONDS * dirOf(t)) + flick + ring.boost * dirOf(t));
   }
   // it breathes very slightly, and goes out with the ring when a card is chosen
-  ray.style.opacity = (ring.fade * ring.open * RAY * (reduce ? .9 : .9 + .1 * Math.sin(time * .9))).toFixed(3);
+  ray.style.opacity = (ring.fade * smooth(ring.dawn / (DAWN + DISSOLVE)) * RAY * (reduce ? .9 : .9 + .1 * Math.sin(time * .9))).toFixed(3);
   for (const c of cards) {
     if (c === picked && c.pose) { place(c, c.pose); continue; }
     c.hover += ((hot === c && state === 'ring' && !drag ? 1 : 0) - c.hover) * Math.min(1, dt * 9);
@@ -286,15 +289,24 @@ function frame(time, ms) {
     place(c, p);
     const depth = (1 - Math.cos(angleOf(c))) / 2;       // 0 near, 1 far
     c.el.style.setProperty('--d', (depth * .5).toFixed(3));
-    c.el.style.setProperty('--o', (ring.fade * Math.min(1, ring.open * 1.6)).toFixed(3));
+    const o = ring.fade * shown(c);
+    c.el.style.setProperty('--o', o.toFixed(3));
+    c.el.style.visibility = o < .01 ? 'hidden' : '';    // not there yet: can't be touched either
   }
 }
 
+// The cards dissolve in one after another, from a random place all the way around the ring
+const smooth = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+function shown(c) {
+  const t = tierOf(c), place = Math.floor(c.i / L.tiers);
+  const turn = ((place - dawnFrom[t] + L.per) % L.per) / L.per;
+  return smooth((ring.dawn - turn * DAWN) / DISSOLVE);
+}
 function open() {
   gsap.killTweensOf(ring);
-  Object.assign(ring, {open: 0, burst: 0, fade: 1, boost: reduce ? 0 : 1.5});
-  gsap.to(ring, {open: 1, duration: 2.2, ease: 'power3.out'});
-  gsap.to(ring, {boost: 0, duration: 2.6, ease: 'power2.out'});
+  dawnFrom = [0, 1].map(() => Math.floor(Math.random() * L.per));
+  Object.assign(ring, {dawn: 0, burst: 0, fade: 1, boost: 0});
+  gsap.to(ring, {dawn: DAWN + DISSOLVE, duration: DAWN + DISSOLVE, ease: 'none'});
 }
 
 // turn the card's tier until that card is the nearest one
@@ -371,7 +383,7 @@ function choose(c) {
     .to(hero, {opacity: 0, duration: .7, ease: 'power1.inOut'}, 0)
     // 1. to the centre, still face down
     .to(c.pose, {x: 0, y, z, tilt: 0, ry: 0, s: scaleAt(full * .62), duration: 1.15, ease: 'power3.inOut'}, 0)
-    .to(c.el, {'--d': 0, duration: .8}, 0)
+    .to(c.el, {'--d': 0, '--o': 1, duration: .8}, 0)
     // 2. the animal is only put on the card now, while its back is hidden
     .add(() => {
       back.classList.remove('blank');
