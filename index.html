@@ -174,6 +174,9 @@ const BLADE = 22;           // how far each card is angled, so neighbours overla
 const RAY = .5;             // brightness of the ray of light, 0 to 1
 const DAWN = 3.2;           // seconds for the cards' appearance to travel once around the ring
 const DISSOLVE = 1.3;       // seconds each card takes to dissolve in
+// the ray of light brightens all through the cards' appearance; then come the hands, then the animals
+const HANDS_AT = 4.1, HANDS_FOR = 1.8;       // seconds: when they start to appear, how long it takes
+const ANIMALS_AT = 5.8, ANIMALS_FOR = 1.8;
 const HOLD = 1.7;           // seconds the revealed card rests before it opens the page
 const HINT = 'touch a card, or let the star choose';
 // ────────────────────────────────────────────────────────
@@ -195,6 +198,7 @@ let pace = 1, flick = 0;           // auto-turn speed (eased), leftover speed fr
 let hot = null, focused = null, drag = null;
 let dawnFrom = [0, 0];             // the place on each tier where the cards start to appear
 const ring = {dawn: 0, burst: 0, fade: 1, boost: 0};
+const reveal = window.totemReveal = {hands: 0, animals: 0};   // read by js/logo-hands.js
 
 function setHint(t) { gsap.killTweensOf(hint); gsap.to(hint, {opacity: 0, duration: .2, onComplete: () => { hint.textContent = t; gsap.to(hint, {opacity: 1, duration: .4}); }}); }
 
@@ -307,6 +311,10 @@ function open() {
   dawnFrom = [0, 1].map(() => Math.floor(Math.random() * L.per));
   Object.assign(ring, {dawn: 0, burst: 0, fade: 1, boost: 0});
   gsap.to(ring, {dawn: DAWN + DISSOLVE, duration: DAWN + DISSOLVE, ease: 'none'});
+  gsap.killTweensOf(reveal);
+  Object.assign(reveal, {hands: 0, animals: 0});
+  gsap.to(reveal, {hands: 1, duration: HANDS_FOR, delay: HANDS_AT, ease: 'sine.inOut'});
+  gsap.to(reveal, {animals: 1, duration: ANIMALS_FOR, delay: ANIMALS_AT, ease: 'sine.inOut'});
 }
 
 // turn the card's tier until that card is the nearest one

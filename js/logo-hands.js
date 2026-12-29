@@ -118,11 +118,11 @@
     return { body: body, web: geometry(edges), stars: [small, med, large].map(geometry) };
   }
 
-  var black = new T.MeshBasicMaterial({ color: 0x02050b, side: T.DoubleSide });
+  var black = new T.MeshBasicMaterial({ color: 0x02050b, side: T.DoubleSide, transparent: true });
   var lines = new T.LineBasicMaterial({ color: 0x8ab4ff, transparent: true, opacity: LINES, depthWrite: false });
   function stars(px, opacity) {
     var mat = new T.PointsMaterial({ color: 0xffffff, map: STAR, transparent: true, opacity: opacity * STARS, alphaTest: 0.01, depthWrite: false });
-    mat.userData.px = px;
+    mat.userData = { px: px, opacity: mat.opacity };
     return mat;
   }
   var dots = [stars(2.3, 0.75), stars(3.6, 0.9), stars(6.5, 1)];
@@ -135,7 +135,9 @@
       var bx = own.p[0][0] - MID[0], by = MID[1] - own.p[0][1], joint = new T.Group(), g = new T.Group();
       joint.position.set(bx, by, 0);
       g.position.set(-bx, -by, 0);
-      g.add(new T.Mesh(s.body, black), new T.LineSegments(s.web, lines));
+      var body = new T.Mesh(s.body, black);
+      body.renderOrder = -1;                  // always before the stars and lines it hides
+      g.add(body, new T.LineSegments(s.web, lines));
       s.stars.forEach(function (q, i) { if (q.attributes.position.count) g.add(new T.Points(q, dots[i])); });
       joint.add(g);
       flip.add(joint);
@@ -230,14 +232,21 @@
   function draw(now) {
     raf = visible ? requestAnimationFrame(draw) : 0;
     var s = reduce ? 0 : now / 1000, t = s * Math.PI * 2 / SWAY_SECONDS;
+    // the page says when the hands and then the animals appear (open() in index.html)
+    var reveal = window.totemReveal || { hands: 1, animals: 1 };
+    black.opacity = reveal.hands;
+    lines.opacity = LINES * reveal.hands;
+    dots.forEach(function (m) { m.opacity = m.userData.opacity * reveal.hands; });
     hands.forEach(function (h, i) {
+      h.turn.visible = reveal.hands > 0;
       h.turn.rotation.y = h.side * (REST + SWAY * Math.sin(t + i * 0.5));
       h.turn.position.y = h.y + Math.sin(t * 0.7 + i) * (reduce ? 0 : 3);
       h.fingers.forEach(function (f) { f.joint.rotation.z = FINGERS * f.bend[0] * Math.sin(s * Math.PI * 2 / f.bend[1] + f.phase) * (reduce ? 0 : 1); });
       var a = animals[i];
       if (!a) return;
-      a.born = a.born || now;
-      var show = Math.min(1, (now - a.born) / 1800);
+      a.born = a.born || now;                  // one that loads late still fades in
+      var show = Math.min(reveal.animals, (now - a.born) / 1800);
+      a.model.visible = show > 0;
       a.mats.forEach(function (m) { m.opacity = m.userData.opacity * show; });
       a.model.rotation.set(a.u.restX, a.u.restY + ANIMAL_SWAY * Math.sin(s * 0.5 + i * 2), 0);
       a.model.position.y = spots[i].y + Math.sin(s * 0.9) * (spots[i].h > 40 ? 4 : 2) * (reduce ? 0 : 1);
