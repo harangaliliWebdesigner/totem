@@ -230,7 +230,8 @@ function fit() {
   const R = small ? Math.min(W * .5, 260) : Math.min(W * .41, 640);
   const P = R * (small ? 4 : 2.6);
   const near = P / (P - R), far = P / (P + R);
-  hero.style.paddingTop = Math.max(22, Math.min(64, H * .055)) + 'px';
+  // on narrower screens the hands' animals need room under the sound button (js/logo-hands.js)
+  hero.style.paddingTop = Math.max(22, Math.min(64, H * .055)) + (small ? 64 : W < 1100 ? 44 : 0) + 'px';
   const top = hero.offsetHeight + (small ? 14 : 22), room = Math.max(160, H - top - 26);
 
   // the largest card whose ring still fits, top and bottom

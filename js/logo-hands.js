@@ -1,8 +1,10 @@
-/* TOTEM — two open hands holding up the logo on the home page.
-   Drawn like the animals: soft stars on the surface of a 3D shape, joined by thin
-   blue lines. A black body inside each hand hides the stars on its far side, so the
-   fingers read clearly. The right hand is the mirror image of the left one.
-   Needs Three.js. */
+/* TOTEM — two open hands holding up the logo on the home page, and an animal
+   floating above each of them. The two animals are picked at random on every load.
+   The hands are drawn like the animals: soft stars on the surface of a 3D shape,
+   joined by thin blue lines. A black body inside each hand hides the stars on its far
+   side, so the fingers read clearly. The right hand mirrors the left one, with its own
+   finger pose. Needs Three.js. The animals come from js/card-model.js, and
+   their names from the links to their pages in the footer. */
 (function () {
   var T = window.THREE, hero = document.querySelector('.hero'), title = document.querySelector('.title');
   if (!T || !hero || !title) return;
@@ -11,6 +13,8 @@
   var SWAY = 0.30;         // how far they turn to each side around the Y axis, in radians (0.30 ≈ 17°)
   var SWAY_SECONDS = 11;   // one full turn there and back
   var REST = 0.12;         // the angle they turn around
+  var FINGERS = 1;         // how much the fingers move, 0 = still
+  var ANIMAL_SWAY = 0.45;  // how far the animals turn to each side
   var STARS = 1, LINES = 0.34;   // brightness
   // ────────────────────────────────────────────────────────
 
@@ -24,6 +28,20 @@
     { n: 16, m: 8, p: [[950,600,-30,68,60],[1080,535,-34,58,54],[1170,430,-40,50,50],[1205,300,-52,45,45],[1230,180,-66,38,38],[1268,78,-80,13,13]] },  // middle finger
     { n: 14, m: 8, p: [[930,560,-120,64,58],[1075,480,-140,54,52],[1200,365,-150,47,46],[1295,262,-160,38,38],[1380,186,-170,12,12]] },                // index finger
     { n: 14, m: 9, p: [[560,520,-90,95,80],[700,455,-150,82,70],[840,392,-190,62,58],[950,345,-200,46,46],[1045,318,-200,16,16]] }                      // thumb
+  ];
+  // the right hand: same palm, fingers a little more open, thumb raised
+  var OTHER = [
+    null,
+    [[800,625,120,66,60],[905,575,160,60,56],[968,480,176,50,48],[994,375,172,43,43],[1010,280,160,36,36],[1026,205,148,14,14]],
+    [[930,612,60,68,60],[1050,550,74,60,54],[1136,464,78,51,50],[1184,352,66,45,45],[1216,248,50,38,38],[1250,176,36,14,14]],
+    [[950,600,-30,68,60],[1085,538,-34,58,54],[1184,442,-40,50,50],[1240,320,-52,45,45],[1288,206,-66,38,38],[1342,112,-80,13,13]],
+    [[930,560,-120,64,58],[1080,492,-140,54,52],[1212,398,-150,47,46],[1312,312,-160,38,38],[1408,254,-170,12,12]],
+    [[560,520,-90,95,80],[700,450,-150,82,70],[838,374,-190,62,58],[942,308,-200,46,46],[1026,256,-200,16,16]]
+  ];
+  // the slow bend of each finger, for the left and the right hand: [radians, seconds]
+  var BEND = [
+    [null, [0.075, 7], [0.03, 9], [0.025, 11], [0.04, 13], [0.02, 10]],
+    [null, [0.03, 10], [0.035, 12], [0.03, 9], [0.085, 8], [0.045, 14]]
   ];
   var MID = [735, 690], TALL = 1240;      // middle and height of the drawing
 
@@ -67,9 +85,9 @@
     return new T.BufferGeometry().setFromPoints(list);
   }
 
-  var small = [], med = [], large = [], edges = [], bodies = [];
-  PARTS.forEach(function (part, which) {
-    var at = tube(part), n = part.n, m = part.m, rows = [], i, j;
+  // the stars, lines and black body of one part
+  function shape(part, which) {
+    var small = [], med = [], large = [], edges = [], at = tube(part), n = part.n, m = part.m, rows = [], i, j;
     for (i = 0; i < n; i++) {
       var row = [];
       for (j = 0; j < m; j++) {
@@ -93,10 +111,10 @@
       var a = i * V + j, b = i * V + (j + 1) % V;
       idx.push(a, b, a + V, b, b + V, a + V);
     }
-    var g = geometry(pos);
-    g.setIndex(idx);
-    bodies.push(g);
-  });
+    var body = geometry(pos);
+    body.setIndex(idx);
+    return { body: body, web: geometry(edges), stars: [small, med, large].map(geometry) };
+  }
 
   var black = new T.MeshBasicMaterial({ color: 0x02050b, side: T.DoubleSide });
   var lines = new T.LineBasicMaterial({ color: 0x8ab4ff, transparent: true, opacity: LINES, depthWrite: false });
@@ -105,28 +123,72 @@
     mat.userData.px = px;
     return mat;
   }
-  var sizes = [[geometry(small), stars(2.3, 0.75)], [geometry(med), stars(3.6, 0.9)], [geometry(large), stars(6.5, 1)]];
-  var web = geometry(edges);
+  var dots = [stars(2.3, 0.75), stars(3.6, 0.9), stars(6.5, 1)];
 
-  function hand(side) {
-    var g = new T.Group();
-    bodies.forEach(function (b) { g.add(new T.Mesh(b, black)); });
-    g.add(new T.LineSegments(web, lines));
-    sizes.forEach(function (s) { g.add(new T.Points(s[0], s[1])); });
-    var flip = new T.Group(), turn = new T.Group();
-    flip.add(g);
+  function hand(side, k) {
+    var flip = new T.Group(), turn = new T.Group(), fingers = [];
+    PARTS.forEach(function (part, which) {
+      var own = k && OTHER[which] ? { n: part.n, m: part.m, p: OTHER[which] } : part, s = shape(own, which);
+      // each finger bends around its own base
+      var bx = own.p[0][0] - MID[0], by = MID[1] - own.p[0][1], joint = new T.Group(), g = new T.Group();
+      joint.position.set(bx, by, 0);
+      g.position.set(-bx, -by, 0);
+      g.add(new T.Mesh(s.body, black), new T.LineSegments(s.web, lines));
+      s.stars.forEach(function (q, i) { if (q.attributes.position.count) g.add(new T.Points(q, dots[i])); });
+      joint.add(g);
+      flip.add(joint);
+      if (which) fingers.push({ joint: joint, bend: BEND[k][which], phase: which * 1.7 + k * 2.3 });
+    });
     flip.scale.x = side;
     turn.add(flip);
-    turn.userData.side = side;
+    turn.userData = { side: side };
     scene.add(turn);
-    return turn;
+    return { turn: turn, side: side, fingers: fingers, y: 0 };
   }
-  var hands = [hand(1), hand(-1)];
+  var hands = [hand(1, 0), hand(-1, 1)];
+
+  // ── the animals ──
+  var animals = [null, null], spots = [null, null];
+  function place(i) {
+    var a = animals[i], s = spots[i];
+    if (!a || !s) return;
+    a.model.scale.setScalar(Math.min(s.w / 2 / a.u.w, s.h / 2 / a.u.h));
+    a.model.position.x = s.x;
+    a.mats.forEach(function (m) { if (m.isPointsMaterial) m.size = m.userData.size * 30 * s.dot * s.perPx; });
+  }
+  (function () {
+    if (!window.TotemModel) return;
+    var names = [];
+    document.querySelectorAll('.section-footer a[href^="totems/"]').forEach(function (a) {
+      var slug = a.getAttribute('href').slice(7).replace('.html', '');
+      if (names.indexOf(slug) < 0) names.push(slug);
+    });
+    // if a page can't be read, the next name gets its turn
+    function pick(i) {
+      if (!names.length) return;
+      var slug = names.splice(Math.floor(Math.random() * names.length), 1)[0];
+      window.TotemModel.load(slug).then(function (source) {
+        var model = source.clone(), mats = [];     // the card may need the same animal
+        model.traverse(function (o) {
+          if (!o.material) return;
+          o.material = o.material.clone();
+          o.material.userData = { size: o.material.size, opacity: Math.min(1, o.material.opacity * (o.isPoints ? 1 : 1.25)) };
+          o.material.opacity = 0;
+          mats.push(o.material);
+        });
+        animals[i] = { model: model, u: source.userData, mats: mats, born: 0, slug: slug };
+        place(i);
+        scene.add(model);
+        canvas.dataset['animal' + i] = slug;
+      }).catch(function () { pick(i); });
+    }
+    pick(0);
+    pick(1);
+  })();
 
   // one css pixel = one unit, so the hands can be placed against the logo
-  var baseY = 0;
   function fit() {
-    var W = hero.clientWidth, H = hero.offsetHeight + 40, phone = W < 720;
+    var W = hero.clientWidth, full = hero.offsetHeight, H = full + 60, phone = W < 720;
     canvas.style.height = H + 'px';
     renderer.setPixelRatio(Math.min(3, Math.max(2, window.devicePixelRatio || 1)));
     renderer.setSize(W, H, false);
@@ -134,28 +196,46 @@
     camera.fov = 2 * Math.atan(H / 2 / DIST) * 180 / Math.PI;
     camera.updateProjectionMatrix();
     var range = document.createRange();
-    range.selectNodeContents(title);
-    var word = range.getBoundingClientRect(), top = hero.getBoundingClientRect().top;
-    var tall = phone ? Math.min(130, (W - word.width) * 0.6) : Math.min(H * 0.74, (W - word.width) * 0.36);
-    var wide = tall * 1.05;
-    var x = word.width / 2 + (phone ? 8 : Math.max(26, W * 0.03)) + wide / 2;
-    baseY = H / 2 - (word.top - top + word.height * (phone ? 1.05 : 0.8));
-    hands.forEach(function (h) {
-      h.position.x = -h.userData.side * x;
-      h.scale.setScalar(tall / TALL);
+    function widthOf(el) { range.selectNodeContents(el); return el ? range.getBoundingClientRect().width : 0; }
+    // on phones the hands reach up to the logo itself, elsewhere they also clear the line under it
+    var word = phone ? widthOf(title) : Math.max(widthOf(title), widthOf(hero.querySelector('.catch')));
+    var tall = phone ? Math.min(125, (W - word) * 0.6) : Math.min(full * 0.72, (W - word) * 0.34);
+    var x = word / 2 + (phone ? 8 : Math.max(26, W * 0.03)) + tall * 0.525;
+    // the animals stay clear of the sound button, which is close to them on narrower screens
+    var above = W < 1100 ? 60 : 16, gap = phone ? 28 : 10, high = phone ? 58 : 150;
+    // the palm is a quarter of the hand's height above its middle
+    var middle = phone ? above + high + gap + tall * 0.246 : full + 26 - tall * 0.5;
+    var under = middle - tall * 0.246 - gap;
+    high = Math.min(high, under - above);
+    var broad = phone ? 92 : tall * 0.86;
+    var perPx = DIST / (H / 2);        // turns a star's size in css pixels into the material's size
+    hands.forEach(function (h, i) {
+      h.turn.position.x = -h.side * x;
+      h.y = H / 2 - middle;
+      h.turn.scale.setScalar(tall / TALL);
+      spots[i] = { x: -h.side * Math.min(W / 2 - broad / 2 - 6, x + tall * 0.08), y: H / 2 - (under - high / 2), w: broad, h: high, dot: phone ? 0.5 : 0.72, perPx: perPx };
+      place(i);
     });
     // smaller hands get smaller stars
     var k = Math.min(1, Math.max(0.5, tall / 260));
-    sizes.forEach(function (s) { s[1].size = s[1].userData.px * k * DIST / (H / 2); });
+    dots.forEach(function (m) { m.size = m.userData.px * k * perPx; });
   }
 
   var visible = true, raf = 0;
   function draw(now) {
     raf = visible ? requestAnimationFrame(draw) : 0;
-    var t = reduce ? 0 : now / 1000 * Math.PI * 2 / SWAY_SECONDS;
-    hands.forEach(function (h) {
-      h.rotation.y = h.userData.side * (REST + SWAY * Math.sin(t));
-      h.position.y = baseY + Math.sin(t * 0.7) * 3 * (reduce ? 0 : 1);
+    var s = reduce ? 0 : now / 1000, t = s * Math.PI * 2 / SWAY_SECONDS;
+    hands.forEach(function (h, i) {
+      h.turn.rotation.y = h.side * (REST + SWAY * Math.sin(t + i * 0.5));
+      h.turn.position.y = h.y + Math.sin(t * 0.7 + i) * (reduce ? 0 : 3);
+      h.fingers.forEach(function (f) { f.joint.rotation.z = FINGERS * f.bend[0] * Math.sin(s * Math.PI * 2 / f.bend[1] + f.phase) * (reduce ? 0 : 1); });
+      var a = animals[i];
+      if (!a) return;
+      a.born = a.born || now;
+      var show = Math.min(1, (now - a.born) / 1800);
+      a.mats.forEach(function (m) { m.opacity = m.userData.opacity * show; });
+      a.model.rotation.set(a.u.restX, a.u.restY + ANIMAL_SWAY * Math.sin(s * 0.5 + i * 2), 0);
+      a.model.position.y = spots[i].y + Math.sin(s * 0.9 + i * 1.6) * (spots[i].h > 80 ? 4 : 2) * (reduce ? 0 : 1);
     });
     renderer.render(scene, camera);
   }
