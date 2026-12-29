@@ -58,6 +58,9 @@ body{background:var(--night) fixed #000}
 .fold{position:relative}
 /* the heading floats over the ring; only the star takes touches */
 .hero{position:relative;z-index:5;pointer-events:none}
+/* the two 3D hands beside the logo (js/logo-hands.js), behind the words */
+.hands{position:absolute;left:0;top:0;width:100%;z-index:-1;pointer-events:none;display:block}
+.hero{align-self:stretch}
 .hero .star-btn{pointer-events:auto;transition:transform .5s cubic-bezier(.2,.8,.2,1),filter .5s}
 .star-btn:hover{transform:scale(1.08);filter:drop-shadow(0 0 14px #cad7ff99)}
 .star-btn:active{transform:scale(.94)}
@@ -479,6 +482,7 @@ if (document.fonts) document.fonts.ready.then(() => { if (state === 'ring') fit(
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
 <script src="js/card-model.js"></script>
 <script src="js/night-sky.js"></script>
+<script src="js/logo-hands.js"></script>
 <script src="js/totem-audio.js"></script>
 </body>
 </html>
