@@ -11,7 +11,7 @@ python3 -m http.server 8000
 
 ## Ask your totem (Claude API)
 
-Each totem page has an "Ask [Animal] a question:" field above the reading text. The question goes to `api/ask.js`, a Vercel serverless function that calls the Claude API with that totem's meaning (from `data/totems.json`) and answers in the animal's voice.
+Each totem page has an "Ask [Animal] a question:" field in a banner under the 3D animal. On every visit the animal also types out a new invitation to ask, written by Claude through the same function (`greet: true`); if that fails, `js/totem-ask.js` uses a spare line. The banner's sway, speed and star spacing are in the tweak zone of that file. The question goes to `api/ask.js`, a Vercel serverless function that calls the Claude API with that totem's meaning (from `data/totems.json`) and answers in the animal's voice.
 
 The API key must stay on the server, so this part only works when the site runs on Vercel:
 
