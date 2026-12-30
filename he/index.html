@@ -55,6 +55,8 @@ html,body{margin:0;background:#000;color:var(--pale);font-family:Merriweather,se
 :root{--night:radial-gradient(circle at 50% 50%,#050a14 0%,#000 100%)}
 body{background:var(--night) fixed #000}
 #sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+/* the four animals in the corners stay in place while the page is scrolled, over the cards */
+.corners{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;display:block}
 .note{font-size:12px;text-align:center;color:#cbd4e566;padding:10px 16px 24px}
 .fold{position:relative}
 /* the heading floats over the ring; only the star takes touches */

@@ -1,5 +1,6 @@
 /* TOTEM — two open hands holding up the logo on the home page, and an animal
-   floating in each corner of the screen. The animals are picked at random on every load.
+   floating in each corner of the screen, which stays there while the page is scrolled.
+   The animals are picked at random on every load.
    The hands are drawn like the animals: soft stars on the surface of a 3D shape,
    joined by thin blue lines. A black body inside each hand hides the stars on its far
    side, so the fingers read clearly. The right hand mirrors the left one, with its own
@@ -7,7 +8,6 @@
    their names from the links to their pages in the footer. */
 (function () {
   var T = window.THREE, hero = document.querySelector('.hero'), title = document.querySelector('.title');
-  var fold = document.querySelector('.fold') || hero;
   if (!T || !hero || !title) return;
 
   // ── tweak zone ──────────────────────────────────────────
@@ -57,6 +57,14 @@
   hero.insertBefore(canvas, hero.firstChild);
   var scene = new T.Scene(), camera = new T.PerspectiveCamera(30, 1, 1000, 9000), DIST = 4000;
   camera.position.z = DIST;
+
+  // the animals have a canvas of their own, fixed to the window, over the page
+  var air = null, corners = document.createElement('canvas'), airScene = new T.Scene(), airCamera = new T.PerspectiveCamera(30, 1, 1000, 9000);
+  try { air = new T.WebGLRenderer({ canvas: corners, antialias: true, alpha: true }); } catch (e) {}
+  corners.className = 'corners';
+  corners.setAttribute('aria-hidden', 'true');
+  airCamera.position.z = DIST;
+  if (air) document.body.insertBefore(corners, document.querySelector('.c-page_wrapper'));
 
   // same soft star as on the animals
   var sc = document.createElement('canvas');
@@ -162,7 +170,7 @@
     a.mats.forEach(function (m) { if (m.isPointsMaterial) m.size = m.userData.size * 30 * s.dot * s.perPx; });
   }
   (function () {
-    if (!window.TotemModel) return;
+    if (!window.TotemModel || !air) return;
     var names = [];
     document.querySelectorAll('.section-footer a[href*="totems/"]').forEach(function (a) {
       var slug = a.getAttribute('href').replace(/^.*totems\/|\.html$/g, '');
@@ -183,8 +191,8 @@
         });
         animals[i] = { model: model, u: source.userData, mats: mats, born: 0, slug: slug };
         place(i);
-        scene.add(model);
-        canvas.dataset['animal' + i] = slug;
+        airScene.add(model);
+        corners.dataset['animal' + i] = slug;
       }).catch(function () { pick(i); });
     }
     for (var i = 0; i < 4; i++) pick(i);
@@ -193,14 +201,13 @@
   // one css pixel = one unit, so the hands can be placed against the logo
   function fit() {
     var W = hero.clientWidth, full = hero.offsetHeight, H = full + 60, phone = W < 720;
-    var screen = Math.max(H, fold.clientHeight);      // the canvas covers the first screen, down to the lower corners
-    canvas.style.height = screen + 'px';
-    renderer.setPixelRatio(Math.min(phone ? 2.5 : 2, Math.max(1.5, window.devicePixelRatio || 1)));
-    renderer.setSize(W, screen, false);
-    // the camera looks straight at the heading, so the hands aren't seen from below
+    var ratio = Math.min(phone ? 2.5 : 2, Math.max(1.5, window.devicePixelRatio || 1));
+    canvas.style.height = H + 'px';
+    renderer.setPixelRatio(ratio);
+    renderer.setSize(W, H, false);
     camera.fov = 2 * Math.atan(H / 2 / DIST) * 180 / Math.PI;
     camera.aspect = W / H;
-    camera.setViewOffset(W, H, 0, 0, W, screen);
+    camera.updateProjectionMatrix();
     var range = document.createRange();
     function widthOf(el) { range.selectNodeContents(el); return el ? range.getBoundingClientRect().width : 0; }
     // on phones the hands reach up to the logo itself, elsewhere they also clear the line under it
@@ -219,15 +226,23 @@
     // on this page the sound button moves in beside the animal of its corner (.snd in index.html)
     document.documentElement.style.setProperty('--snd-right', Math.round(pad + wide + 14) + 'px');
     document.documentElement.style.setProperty('--snd-top', Math.round(pad + tallest / 2 - 22) + 'px');
+    var aw = corners.clientWidth || W, ah = corners.clientHeight || window.innerHeight;
+    if (air) {
+      air.setPixelRatio(ratio);
+      air.setSize(aw, ah, false);
+      airCamera.fov = 2 * Math.atan(ah / 2 / DIST) * 180 / Math.PI;
+      airCamera.aspect = aw / ah;
+      airCamera.updateProjectionMatrix();
+    }
     for (var c = 0; c < 4; c++) {
       spots[c] = {
-        x: (c % 2 ? 1 : -1) * (W / 2 - pad - wide / 2),
-        y: H / 2 - (c < 2 ? pad + tallest / 2 : screen - pad - tallest / 2),
-        w: wide, h: tallest, dot: phone ? 0.34 : 0.41, perPx: DIST / (screen / 2)
+        x: (c % 2 ? 1 : -1) * (aw / 2 - pad - wide / 2),
+        y: (c < 2 ? 1 : -1) * (ah / 2 - pad - tallest / 2),
+        w: wide, h: tallest, dot: phone ? 0.34 : 0.41, perPx: DIST / (ah / 2)
       };
       place(c);
     }
-    var perPx = DIST / (screen / 2);        // turns a star's size in css pixels into the material's size
+    var perPx = DIST / (H / 2);        // turns a star's size in css pixels into the material's size
     hands.forEach(function (h) {
       h.turn.position.x = -h.side * x;
       h.y = H / 2 - middle;
@@ -238,12 +253,18 @@
     dots.forEach(function (m) { m.size = m.userData.px * k * perPx; });
   }
 
-  var visible = true, raf = 0;
+  var visible = true;                  // the hands scroll away with the heading, the animals stay
   function draw(now) {
-    raf = visible ? requestAnimationFrame(draw) : 0;
-    var s = reduce ? 0 : now / 1000, t = s * Math.PI * 2 / SWAY_SECONDS;
+    if (now) requestAnimationFrame(draw);
+    else now = performance.now();       // called by hand, right after a change of size
+    var s = reduce ? 0 : now / 1000;
     // the page says when the hands and then the animals appear (open() in index.html)
     var reveal = window.totemReveal || { hands: 1, animals: 1 };
+    if (visible) drawHands(s, reveal);
+    if (air) drawAnimals(s, reveal, now);
+  }
+  function drawHands(s, reveal) {
+    var t = s * Math.PI * 2 / SWAY_SECONDS;
     black.opacity = reveal.hands;
     lines.opacity = LINES * reveal.hands;
     dots.forEach(function (m) { m.opacity = m.userData.opacity * reveal.hands; });
@@ -253,6 +274,10 @@
       h.turn.position.y = h.y + Math.sin(t * 0.7 + i) * (reduce ? 0 : 3);
       h.fingers.forEach(function (f) { f.joint.rotation.z = FINGERS * f.bend[0] * Math.sin(s * Math.PI * 2 / f.bend[1] + f.phase) * (reduce ? 0 : 1); });
     });
+    renderer.render(scene, camera);
+  }
+  function drawAnimals(s, reveal, now) {
+    corners.style.opacity = hero.style.opacity;       // they go out with the heading when a card is chosen
     animals.forEach(function (a, i) {
       a.born = a.born || now;                  // one that loads late still fades in
       var show = Math.min(reveal.animals, (now - a.born) / 1800);
@@ -261,16 +286,15 @@
       a.model.rotation.set(a.u.restX, a.u.restY + ANIMAL_SWAY * Math.sin(s * 0.5 + i * 2), 0);
       a.model.position.y = spots[i].y + Math.sin(s * 0.9) * (spots[i].h > 40 ? 4 : 2) * (reduce ? 0 : 1);
     });
-    renderer.render(scene, camera);
+    air.render(airScene, airCamera);
   }
-  var sizes = new ResizeObserver(fit);
+  var sizes = new ResizeObserver(function () { fit(); draw(); });
   sizes.observe(hero);
-  sizes.observe(fold);
+  sizes.observe(corners);
   new IntersectionObserver(function (e) {
     visible = e[e.length - 1].isIntersecting;
-    if (visible && !raf) raf = requestAnimationFrame(draw);
   }).observe(canvas);
   if (document.fonts) document.fonts.ready.then(fit);
   fit();
-  raf = requestAnimationFrame(draw);
+  requestAnimationFrame(draw);
 })();
