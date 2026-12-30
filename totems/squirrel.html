@@ -398,32 +398,6 @@ return setupInteraction(Math.PI/5,0.05);</div>
             </div>
           </div>
         </section>
-        <section class="section-banner">
-          <div class="banner-wrapper">
-            <div class="w-layout-blockcontainer container w-container">
-              <div class="w-layout-hflex flex-block-3">
-                <div class="banner-left">
-                  <div>
-                    <h2 class="banner-heading">Squirrel</h2>
-                    <h2 class="banner-heading"> totem t-shirt out soon, pre-order now!</h2>
-                  </div>
-                  <div class="banner-form-row">
-                    <div class="form-block w-form">
-                      <form id="wf-form-totem-pre-order" name="wf-form-totem-pre-order" data-name="totem-pre-order" method="get" class="form" data-wf-page-id="68d135365de42bef5ac72724" data-wf-element-id="e64ec8fd-adb5-d205-4bf6-d4729ced92a4"><input class="text-field w-input" maxlength="256" name="email" data-name="email" placeholder="Enter your e-mail here" type="email" id="email" required=""><input type="submit" data-wait="Please wait..." class="submit-button w-button" value="Submit"><input class="text-field-2 w-input" maxlength="256" name="current-totem" current-totem="" data-name="current-totem" placeholder="Example Text" type="text" id="current-totem"></form>
-                      <div class="success-message w-form-done">
-                        <div class="c-text-2">Thanks! We&#x27;ll be in touch :)</div>
-                      </div>
-                      <div class="w-form-fail">
-                        <div>Oops! Something went wrong while submitting the form.</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="banner-right"><img src="images/back-t-shirt-1.png" loading="lazy" sizes="(max-width: 767px) 100vw, (max-width: 991px) 728px, 940px" srcset="images/back-t-shirt-1-p-500.png 500w, images/back-t-shirt-1-p-800.png 800w, images/back-t-shirt-1-p-1080.png 1080w, images/back-t-shirt-1.png 1232w" alt="" class="banner-img-front"><img src="images/front-t-shirt-1.png" loading="lazy" sizes="(max-width: 767px) 100vw, (max-width: 991px) 728px, 940px" srcset="images/front-t-shirt-1-p-500.png 500w, images/front-t-shirt-1-p-800.png 800w, images/front-t-shirt-1-p-1080.png 1080w, images/front-t-shirt-1.png 1280w" alt="" class="banner-img-back"></div>
-              </div>
-            </div>
-          </div>
-        </section>
       </div>
       <div class="w-layout-vflex flex-block-7">
         <section class="section-footer">
@@ -607,21 +581,6 @@ return setupInteraction(Math.PI/5,0.05);</div>
   renderer = null;
   console.log('Totem grid: ' + cells.length + ' models rendered (static, hi-res)');
 })();
-</script>
-  <!--  PRINT CURRENT TOTEM  -->
-  <script>
-document.addEventListener("DOMContentLoaded", function () {
-  // Find element that has the attribute current-totem
-  const sourceEl = document.querySelector("[current-totem]");
-  if (!sourceEl) return;
-  // Get the attribute value
-  const totemValue = sourceEl.getAttribute("current-totem");
-  // Find the input field
-  const input = document.getElementById("current-totem");
-  if (!input) return;
-  // Set input value
-  input.value = totemValue;
-});
 </script>
   <script src="js/night-sky.js"></script>
   <script src="js/totem-share.js"></script>

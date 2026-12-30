@@ -108,13 +108,6 @@ for (const slug of Object.keys(NAMES)) {
     ['aria-label="Share on LinkedIn"', 'aria-label="שיתוף בלינקדאין"'],
     ['aria-label="Share on WhatsApp"', 'aria-label="שיתוף בוואטסאפ"'],
     ['aria-label="Download as PDF"', 'aria-label="הורדה כקובץ PDF"'],
-    ['<h2 class="banner-heading">' + en + '</h2>', '<h2 class="banner-heading">חולצת טוטם ' + the + '</h2>'],
-    ['<h2 class="banner-heading"> totem t-shirt out soon, pre-order now!</h2>', '<h2 class="banner-heading">&nbsp;בדרך אליכם. הזמינו עכשיו מראש!</h2>'],
-    ['placeholder="Enter your e-mail here"', 'placeholder="כתובת האימייל שלכם"'],
-    ['data-wait="Please wait..."', 'data-wait="רק רגע..."'],
-    ['value="Submit"', 'value="שליחה"'],
-    ['Thanks! We&#x27;ll be in touch :)', 'תודה! נהיה בקשר :)'],
-    ['Oops! Something went wrong while submitting the form.', 'אופס, משהו השתבש בשליחת הטופס.'],
   ]);
   write('he/totems/' + slug + '.html', h);
 }

@@ -14,7 +14,7 @@ body .snd { right: auto; left: var(--snd-right, 18px); }
 .welcome, .catch { letter-spacing: 1px !important; }
 .hint, .again, .veil, .snd, .lang { letter-spacing: .5px !important; }
 .about-nav-link, .about-eyebrow, .about-section-label, .about-step-heading, .t-begin-btn, .contact-label, .contact-submit, .about-footer-link, .contact-footer-link { letter-spacing: 1px; font-size: 13px; }
-.c-text-1, .c-title-5, .banner-heading, .ask-invite, .ask-label { letter-spacing: 0; }
+.c-text-1, .c-title-5, .ask-invite, .ask-label { letter-spacing: 0; }
 
 /* ── home ── */
 html .title { font-family: Vollkorn, serif !important; }   /* the logo exactly as on the English home page */
@@ -42,9 +42,6 @@ html .title { font-family: Vollkorn, serif !important; }   /* the logo exactly a
 .ask-pop.is-loading .ask-who::after { margin-left: 0; margin-right: 10px; }
 
 blockquote { border-left: 0; border-right: 5px solid #e2e2e2; }
-.banner-wrapper { margin-left: 0; margin-right: -15%; }
-@media (min-width: 1920px) { .banner-wrapper { margin-right: 0; } }
-@media (max-width: 479px) { .banner-wrapper { margin-right: 5%; } }
 
 /* ── about and contact ── */
 .about-hero-title, .contact-hero-title { direction: rtl; }
