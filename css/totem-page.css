@@ -29,6 +29,12 @@
 }
 .ask-slot { flex: none; position: relative; z-index: 11; perspective: 900px; width: calc(50% + 185px); max-width: 100%; margin: 1.5rem auto 0; }
 .ask { position: relative; box-sizing: border-box; width: 100%; margin: 0; padding: 2.6rem 2.25rem 2.7rem; border: 1px solid #cbd4e5b3; border-radius: 8px; color: #fff; font-family: Merriweather, serif; will-change: transform; }
+/* it appears a little after the reading text and the animal (js/totem-ask.js adds .is-here) */
+.w-mod-js .ask-slot { opacity: 0; transition: opacity 1.6s ease; }
+.w-mod-js .ask-slot.is-here { opacity: 1; }
+/* the light behind the frame, in the colour of the reading card's glow. The card's own box-shadow would stop
+   at the frame and leave a dark box inside it, so this is a soft light that shines through. */
+.ask::before { content: ""; position: absolute; z-index: -1; inset: -130px -120px; pointer-events: none; background: radial-gradient(closest-side, #98aed840 0%, #98aed83b 25%, #98aed82b 45%, #98aed817 65%, #98aed808 83%, #98aed800 100%); }
 /* a long answer grows upwards over the dimmed animal instead of pushing the page (wide screens) */
 .ask-slot.is-held .ask { position: absolute; left: 0; right: 0; bottom: 0; }
 .ask-lines { position: absolute; left: -20px; top: -20px; width: calc(100% + 40px); height: calc(100% + 40px); pointer-events: none; }
@@ -70,6 +76,7 @@
 }
 @media screen and (max-width: 479px) {
   .right-col .embed-container { height: 23rem; }
+  .ask::before { inset: -90px -23px; }    /* no wider than the screen */
   .ask-slot { width: calc(100% - 46px); }
   .ask { padding: 2.2rem 1.55rem 2.3rem; }
   .ask-invite { font-size: 1rem; }

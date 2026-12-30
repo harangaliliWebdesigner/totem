@@ -110,12 +110,28 @@ document.addEventListener('DOMContentLoaded', function () {
   document.querySelectorAll('.c-text-container > .e-popup--stars').forEach(function (s) { form.appendChild(s.cloneNode(true)); });
   // the animal measured its space before the banner below it existed: let it measure again
   dispatchEvent(new Event('resize'));
-  greet(form, name);
+  greet(form, name, appear(slot));
   sway(form, slot, pop);
 });
 
+/* ── the banner appears a little after the reading text and the animal ── */
+function appear(slot) {
+  // tweak zone
+  var DELAY = 900;          // ms after the text is fully visible
+  var WRITE = 900;          // ms from there until the animal starts to write (the fade itself is in totem-page.css)
+
+  var card = document.querySelector('.c-text-container'), since = performance.now();
+  return new Promise(function (done) {
+    (function look() {
+      // the card fades in by itself (Webflow); don't wait for it forever
+      if (card && getComputedStyle(card).opacity < .95 && performance.now() - since < 5000) return setTimeout(look, 60);
+      setTimeout(function () { slot.classList.add('is-here'); setTimeout(done, WRITE); }, DELAY);
+    })();
+  });
+}
+
 /* ── the invitation ─────────────────────────────────────── */
-function greet(form, name) {
+function greet(form, name, ready) {
   // used when Claude can't be reached
   var SPARE = [
     'Please, go ahead. I am listening.',
@@ -171,7 +187,7 @@ function greet(form, name) {
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (d) { if (!d.line) throw new Error('empty'); return d.line; })
       .catch(function () { return SPARE[Math.floor(Math.random() * SPARE.length)]; })
-      .then(function (line) { clearTimeout(timer); if (mine === run) write(line, mine); });
+      .then(function (line) { clearTimeout(timer); return ready.then(function () { if (mine === run) write(line, mine); }); });
   }
   start();
   // coming back with the browser's Back button is a new visit too
