@@ -8,7 +8,9 @@ document.addEventListener('DOMContentLoaded', function () {
   var name = nameEl ? nameEl.textContent.trim() : document.title;
   var descEl = document.querySelector('meta[name="description"]');
   var take = descEl ? descEl.getAttribute('content') : '';
-  var text = 'My TOTEM is the ' + name + (take ? ' — ' + take : '');
+  var text = document.documentElement.lang === 'he'
+    ? 'חיית הטוטם שלי: ' + name + (take ? '. ' + take : '')
+    : 'My TOTEM is the ' + name + (take ? ' — ' + take : '');
 
   var links = {
     facebook: 'https://www.facebook.com/sharer/sharer.php?u=' + u,

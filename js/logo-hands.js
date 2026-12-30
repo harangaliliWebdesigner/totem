@@ -164,8 +164,8 @@
   (function () {
     if (!window.TotemModel) return;
     var names = [];
-    document.querySelectorAll('.section-footer a[href^="totems/"]').forEach(function (a) {
-      var slug = a.getAttribute('href').slice(7).replace('.html', '');
+    document.querySelectorAll('.section-footer a[href*="totems/"]').forEach(function (a) {
+      var slug = a.getAttribute('href').replace(/^.*totems\/|\.html$/g, '');
       if (names.indexOf(slug) < 0) names.push(slug);
     });
     // if a page can't be read, the next name gets its turn

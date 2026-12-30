@@ -29,3 +29,18 @@ vercel dev             # http://localhost:3000
 ```
 
 After editing a totem's text, rebuild the data the API uses: `node scripts/build-totem-data.js`.
+
+## Hebrew
+
+The Hebrew site lives in `he/`: the home page, the 48 animals, About and Contact. Terms and Privacy exist in English only. `js/totem-lang.js` adds the link between a page and the same page in the other language.
+
+The files in `he/` are generated from the English pages, so don't edit them. After changing an English page or a Hebrew text run:
+
+```bash
+node scripts/build-hebrew.js
+```
+
+- `data/he/<animal>.md`: the text of each animal; `data/he/names.json`: names and grammatical gender.
+- The short texts of the pages are in `scripts/build-hebrew.js`. If an English text it replaces was changed, it stops and says which.
+- `css/hebrew.css`: right-to-left layout and the Hebrew typeface (Frank Ruhl Libre, `fonts/totem-hebrew.woff2`, OFL).
+- `api/ask.js` answers as the animal in Hebrew when the page sends `lang: "he"`; it reads `data/totems-he.json`, which the script writes.

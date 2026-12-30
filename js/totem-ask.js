@@ -2,6 +2,7 @@
    - The animal invites the visitor to ask: a new line from Claude on every visit (/api/ask, greet), typed out in front of them.
    - The question goes to /api/ask, and the answer takes the invitation's place.
    - The frame is drawn in stars and thin lines like the animals; the field twinkles; the whole thing sways on its Y axis. */
+var ASK_HE = document.documentElement.lang === 'he';      // the Hebrew pages, he/totems/
 document.addEventListener('DOMContentLoaded', function () {
   var form = document.querySelector('[data-ask]');
   if (!form) return;
@@ -12,6 +13,23 @@ document.addEventListener('DOMContentLoaded', function () {
   var out = form.querySelector('.ask-answer');
   var close = form.querySelector('.ask-close');
   var name = form.getAttribute('data-name');
+  var SAY = {
+    listening: 'The ' + name + ' is listening…',
+    quiet: 'The ' + name + ' is quiet',
+    answers: 'The ' + name + ' answers',
+    offline: 'This needs the site to run on Vercel (or "vercel dev") to answer.',
+    failed: 'The totem could not answer right now. Try again soon.'
+  };
+  if (ASK_HE) {
+    var she = form.getAttribute('data-gender') === 'f';
+    SAY = {
+      listening: name + (she ? ' מקשיבה…' : ' מקשיב…'),
+      quiet: name + (she ? ' שותקת' : ' שותק'),
+      answers: name + ' עונה',
+      offline: 'כדי לקבל תשובה האתר צריך לרוץ על Vercel.',
+      failed: 'הטוטם לא הצליח לענות כרגע. נסו שוב בעוד רגע.'
+    };
+  }
   var busy = false, typer = null;
   var slot = form.parentNode, col = slot.parentNode;
 
@@ -34,13 +52,13 @@ document.addEventListener('DOMContentLoaded', function () {
     pop.className = 'ask-pop is-' + state;
     clearInterval(typer);
     if (state === 'loading') {
-      who.textContent = 'The ' + name + ' is listening…';
+      who.textContent = SAY.listening;
       out.textContent = '';
     } else if (state === 'error') {
-      who.textContent = 'The ' + name + ' is quiet';
+      who.textContent = SAY.quiet;
       out.textContent = text;
     } else {
-      who.textContent = 'The ' + name + ' answers';
+      who.textContent = SAY.answers;
       // reveal the answer word by word
       var words = text.split(/(\s+)/), i = 0;
       out.textContent = '';
@@ -64,11 +82,11 @@ document.addEventListener('DOMContentLoaded', function () {
     fetch('/api/ask', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ totem: form.getAttribute('data-totem'), question: q })
+      body: JSON.stringify({ totem: form.getAttribute('data-totem'), question: q, lang: document.documentElement.lang })
     })
       .then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (d) {
-          if (!r.ok || !d.answer) throw new Error(d.error || (r.status === 404 ? 'This needs the site to run on Vercel (or "vercel dev") to answer.' : 'The totem could not answer right now. Try again soon.'));
+          if (!r.ok || !d.answer) throw new Error(d.error || (r.status === 404 ? SAY.offline : SAY.failed));
           return d.answer;
         });
       })
@@ -104,6 +122,14 @@ function greet(form, name) {
     'There is something you want to ask. I can wait.',
     'Come closer, and ask me anything.',
     'Say it simply. I will understand.'
+  ];
+  if (ASK_HE) SPARE = [
+    'בבקשה, שאלו. אני כאן.',
+    'הגעתם עד לכאן. שאלו את מה שבאתם לשאול.',
+    'קדימה, שאלו. כל הלילה לפנינו.',
+    'יש משהו שאתם רוצים לשאול. אפשר גם לאט.',
+    'התקרבו, ושאלו כל דבר.',
+    'שאלו במילים פשוטות. אני אבין.'
   ];
   var TYPE_MS = 55;                       // per letter
   var p = form.querySelector('.ask-invite');

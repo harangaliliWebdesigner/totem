@@ -1,10 +1,11 @@
-// POST /api/ask  { totem: "bat", question: "..." }  ->  { answer: "..." }
+// POST /api/ask  { totem: "bat", question: "...", lang: "en" }  ->  { answer: "..." }
 // POST /api/ask  { totem: "bat", greet: true, lang: "en" }  ->  { line: "..." }
 //   one short sentence in which the animal invites the visitor to ask; a new one on every visit
 // Vercel serverless function. Needs the ANTHROPIC_API_KEY environment variable.
 // Optional: CLAUDE_MODEL (default below), ALLOWED_ORIGINS (comma-separated, e.g. "https://totem.example.com").
 
 const TOTEMS = require('../data/totems.json');
+const HEBREW = require('../data/totems-he.json');      // names and genders for the Hebrew pages (lang: "he")
 
 const MODEL = process.env.CLAUDE_MODEL || 'claude-haiku-5-5';
 const MAX_QUESTION = 500;
@@ -23,7 +24,22 @@ function limited(key, limit) {
   return list.length > limit;
 }
 
-function systemPrompt(t) {
+// On the Hebrew pages the animal has a Hebrew name and a grammatical gender, and speaks as "I" in that gender
+function inHebrew(slug) {
+  const h = HEBREW[slug];
+  return `When you write Hebrew: your name is ${h.name}, and you speak about yourself in the ${h.gender === 'f' ? 'feminine (אני שומעת, אני מחכה, אני יודעת)' : 'masculine (אני שומע, אני מחכה, אני יודע)'}, consistently. Address the visitor in the plural (אתם, שלכם), so no gender is assumed. Use natural, simple, correct Hebrew without vowel points, as if it was first written in Hebrew, not translated.`;
+}
+
+// the messages a visitor can see
+const SAY = {
+  silent: ['The totem is silent right now (API key not set).', 'הטוטם שותק כרגע.'],
+  short: ['Ask a question first.', 'קודם כתבו שאלה.'],
+  long: [`Keep it under ${MAX_QUESTION} characters.`, `אפשר לכתוב עד ${MAX_QUESTION} תווים.`],
+  rest: ['Your totem needs a moment of silence. Try again in a few minutes.', 'הטוטם שלכם זקוק לרגע של שקט. נסו שוב בעוד כמה דקות.'],
+  failed: ['The totem could not answer right now. Try again soon.', 'הטוטם לא הצליח לענות כרגע. נסו שוב בעוד רגע.'],
+};
+
+function systemPrompt(t, hebrew) {
   return `You are the ${t.name}, a spirit animal in TOTEM, a site where people let their spirit animal find them.
 A visitor whose totem is the ${t.name} asks you a question. Answer as the ${t.name} itself: first person, in your own voice and character, the way this animal's spirit would speak.
 
@@ -38,7 +54,7 @@ How to answer:
 - Speak from the qualities, gifts and shadow described above. Let them shape your view of the question; do not summarise or quote the text back.
 - Be warm, grounded and a little mysterious, never preachy. Speak to the person directly ("you").
 - 70 to 140 words. Plain text, no markdown, no lists, no headings, no emoji.
-- Reply in the same language the question is written in.
+- Reply in the same language the question is written in.${hebrew ? '\n- ' + hebrew : ''}
 - Offer reflection and perspective, not predictions. Never claim to know the future or facts about the person's life.
 - For health, legal or money questions, give a reflective answer and gently say a qualified person should advise on the practical side.
 - If the person sounds in danger or in crisis, step out of the mystical tone: answer with care, encourage them to reach out now to someone they trust or to local emergency services or a crisis line.
@@ -61,7 +77,7 @@ const ANGLES = [
   'very few words: six at most',
 ];
 
-function greetPrompt(t, lang) {
+function greetPrompt(t, hebrew) {
   const angle = ANGLES[Math.floor(Math.random() * ANGLES.length)];
   return `You are the ${t.name}, a spirit animal in TOTEM, a site where people let their spirit animal find them.
 A visitor has just come to your page. Above an empty field where they can write to you, you say one line that invites them to ask you a question, in the spirit of "please, go ahead".
@@ -79,7 +95,7 @@ How to say it:
 - Say something only this animal would say. No stock greetings: not "welcome", not "traveler", not "ask me anything".
 - Lines of the right kind, for a tone only, never to be reused: "I heard your step before you did. Go on, ask." / "The river can wait. What did you want to know?" / "Please, go ahead. I have already stopped chewing."
 - Do not quote the text above, and do not say your own name.
-- Write in ${lang === 'he' ? 'natural everyday Hebrew without vowel points, addressing the visitor in the plural (שאלו, אתם) so no gender is assumed' : 'English'}.
+- Write in ${hebrew ? 'Hebrew. ' + hebrew : 'English.'}
 - Output only the line itself: plain text, no quotation marks, no emoji, no dashes.`;
 }
 
@@ -111,17 +127,17 @@ module.exports = async function handler(req, res) {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ error: 'Use POST.' });
   }
-  if (!process.env.ANTHROPIC_API_KEY) {
-    return res.status(500).json({ error: 'The totem is silent right now (API key not set).' });
-  }
-
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = {}; } }
+  const he = !!body && body.lang === 'he';
+  const say = (key) => ({ error: SAY[key][he ? 1 : 0] });
+  if (!process.env.ANTHROPIC_API_KEY) return res.status(500).json(say('silent'));
   const slug = String((body && body.totem) || '').toLowerCase();
   const question = String((body && body.question) || '').trim();
   const totem = TOTEMS[slug];
 
   if (!totem) return res.status(400).json({ error: 'Unknown totem.' });
+  const hebrew = he && HEBREW[slug] ? inHebrew(slug) : '';
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'unknown';
   res.setHeader('Cache-Control', 'no-store');
 
@@ -133,7 +149,7 @@ module.exports = async function handler(req, res) {
       for (let tries = 0; !line && tries < 2; tries++) {
         const { text, stop } = await claude({
           max_tokens: 1500,     // room for the model's thinking; the line itself is short
-          system: greetPrompt(totem, body.lang),
+          system: greetPrompt(totem, hebrew),
           messages: [{ role: 'user', content: 'I have just arrived.' }],
         });
         const t = text.replace(/\s+/g, ' ').replace(/^["“”']+|["“”']+$/g, '').trim();
@@ -148,19 +164,19 @@ module.exports = async function handler(req, res) {
     }
   }
 
-  if (question.length < 2) return res.status(400).json({ error: 'Ask a question first.' });
-  if (question.length > MAX_QUESTION) return res.status(400).json({ error: `Keep it under ${MAX_QUESTION} characters.` });
-  if (limited(ip, LIMIT)) return res.status(429).json({ error: 'Your totem needs a moment of silence. Try again in a few minutes.' });
+  if (question.length < 2) return res.status(400).json(say('short'));
+  if (question.length > MAX_QUESTION) return res.status(400).json(say('long'));
+  if (limited(ip, LIMIT)) return res.status(429).json(say('rest'));
 
   try {
     const { text } = await claude({
       max_tokens: 2000,         // includes the model's thinking, so the answer isn't cut short
-      system: systemPrompt(totem),
+      system: systemPrompt(totem, hebrew),
       messages: [{ role: 'user', content: question }],
     });
     return res.status(200).json({ answer: text, totem: totem.name });
   } catch (e) {
     console.error(e);
-    return res.status(502).json({ error: 'The totem could not answer right now. Try again soon.' });
+    return res.status(502).json(say('failed'));
   }
 };

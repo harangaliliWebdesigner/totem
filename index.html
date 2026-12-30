@@ -113,6 +113,8 @@ body{background:var(--night) fixed #000}
 .again{z-index:20}
 /* the sound button makes room for the animal in the upper right corner; js/logo-hands.js measures it */
 body .snd{top:var(--snd-top,18px);right:var(--snd-right,18px)}
+/* the link to the other language (js/totem-lang.js) does the same beside the animal in the opposite corner */
+body .lang{top:var(--snd-top,18px);inset-inline-end:auto;inset-inline-start:var(--snd-right,18px)}
 </style>
 </head>
 <body>
@@ -507,5 +509,6 @@ if (document.fonts) document.fonts.ready.then(() => { if (state === 'ring') fit(
 <script src="js/night-sky.js"></script>
 <script src="js/logo-hands.js"></script>
 <script src="js/totem-audio.js"></script>
+<script src="js/totem-lang.js"></script>
 </body>
 </html>

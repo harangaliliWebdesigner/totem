@@ -1,0 +1,54 @@
+/* TOTEM — the Hebrew pages (he/). Loaded after everything else; the English pages never load it.
+   Hebrew letters, digits and punctuation are Frank Ruhl Libre (fonts/totem-hebrew-OFL.txt);
+   the file has no Latin letters, so TOTEM stays in Merriweather. */
+@font-face { font-family: "Totem Hebrew"; src: url(../fonts/totem-hebrew.woff2) format("woff2"); font-weight: 300 900; font-style: normal; font-display: swap; size-adjust: 112%; }
+/* the same letters where the English is italic: Hebrew has no italics, and a slanted imitation looks broken */
+@font-face { font-family: "Totem Hebrew"; src: url(../fonts/totem-hebrew.woff2) format("woff2"); font-weight: 300 900; font-style: italic; font-display: swap; size-adjust: 112%; }
+html *, html *::before, html *::after { font-family: "Totem Hebrew", Merriweather, serif !important; }
+
+/* the buttons change sides with the page */
+body .snd { right: auto; left: var(--snd-right, 18px); }
+@media (max-width: 767px) { body .snd { left: var(--snd-right, 12px); } }
+
+/* wide letter spacing suits capitals, not Hebrew */
+.welcome, .catch { letter-spacing: 1px !important; }
+.hint, .again, .veil, .snd, .lang { letter-spacing: .5px !important; }
+.about-nav-link, .about-eyebrow, .about-section-label, .about-step-heading, .t-begin-btn, .contact-label, .contact-submit, .about-footer-link, .contact-footer-link { letter-spacing: 1px; font-size: 13px; }
+.c-text-1, .c-title-5, .banner-heading, .ask-invite, .ask-label { letter-spacing: 0; }
+
+/* ── home ── */
+html .title { font-family: Vollkorn, serif !important; }   /* the logo exactly as on the English home page */
+.stage { direction: ltr; }                       /* the ring and the letters TO / TE / M */
+.stage .txt, .stage .again { direction: rtl; }
+.back .name { font-weight: 400; }
+
+/* ── animal pages ── */
+.link-block-5 { left: auto; right: 3rem; }
+.back-line { left: auto; right: -114%; }
+@media (min-width: 1440px) {
+  .link-block-5 { left: auto; right: 3rem; }
+  .back-line { left: auto; right: -132%; }
+  .div-block { padding-left: 0; padding-right: 8rem; }
+}
+.c-text-container { margin-right: 0; margin-left: 1rem; }
+@media (max-width: 479px) { .c-text-container { margin-left: 0; } }
+.c-text-1 { font-weight: 400; line-height: 1.75rem; }
+/* thinner outline and more air: Hebrew letters are denser */
+.ask-invite { font-size: 1.6rem; letter-spacing: 1px !important; }
+.ask-invite .on { -webkit-text-stroke-width: 1.3px; }
+@media (max-width: 479px) { .ask-invite { font-size: 1.4rem; } }
+.link-block-5 { gap: 8px; }
+.ask-caret::after { left: auto; right: 3px; }    /* the light runs ahead of the words, to the left */
+.ask textarea { padding: 12px 18px 12px 0; }
+.ask-who { padding-right: 0; padding-left: 28px; }
+.ask-close { right: auto; left: -10px; }
+.ask-pop.is-loading .ask-who::after { margin-left: 0; margin-right: 10px; }
+
+blockquote { border-left: 0; border-right: 5px solid #e2e2e2; }
+.banner-wrapper { margin-left: 0; margin-right: -15%; }
+@media (min-width: 1920px) { .banner-wrapper { margin-right: 0; } }
+@media (max-width: 479px) { .banner-wrapper { margin-right: 5%; } }
+
+/* ── about and contact ── */
+.about-hero-title, .contact-hero-title { direction: rtl; }
+.about-section-label { direction: rtl; }

@@ -4,6 +4,9 @@
 (function () {
   var SRC = 'audio/totem-night-sky.mp3';
   var VOLUME = 0.55;
+  var SAY = document.documentElement.lang === 'he'
+    ? { on: 'צליל פועל', off: 'צליל כבוי', turnOn: 'הפעלת המוזיקה', turnOff: 'כיבוי המוזיקה' }
+    : { on: 'sound on', off: 'sound off', turnOn: 'Turn music on', turnOff: 'Turn music off' };
   var KEY = 'totem-sound', POS = 'totem-sound-pos';
 
   var store = {
@@ -34,7 +37,7 @@
   var btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'snd';
-  btn.innerHTML = '<span class="snd-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd-label">sound off</span>';
+  btn.innerHTML = '<span class="snd-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd-label"></span>';
   var label = btn.querySelector('.snd-label');
 
   var fadeTimer = null;
@@ -51,8 +54,8 @@
   function render(on) {
     btn.classList.toggle('on', on);
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    btn.setAttribute('aria-label', on ? 'Turn music off' : 'Turn music on');
-    label.textContent = on ? 'sound on' : 'sound off';
+    btn.setAttribute('aria-label', on ? SAY.turnOff : SAY.turnOn);
+    label.textContent = on ? SAY.on : SAY.off;
   }
 
   var waitingForGesture = false;
