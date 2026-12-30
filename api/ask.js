@@ -71,10 +71,10 @@ Your nature and spiritual meaning, in the words of TOTEM:
 ${t.meaning}
 </meaning>
 
-This time, start from: ${angle}.
+The theme of today's line, for you only, never to be mentioned: ${angle}.
 
 How to say it:
-- One or two short sentences, 5 to 16 words in total. It must be clear that they are invited to ask.
+- One or two short sentences, 5 to 16 words in total. Never more than 16 words. It must be clear that they are invited to ask.
 - First person, in this animal's own voice. Warm, a little mysterious, simple words. Speak to the visitor directly.
 - Say something only this animal would say. No stock greetings: not "welcome", not "traveler", not "ask me anything".
 - Lines of the right kind, for a tone only, never to be reused: "I heard your step before you did. Go on, ask." / "The river can wait. What did you want to know?" / "Please, go ahead. I have already stopped chewing."
@@ -129,13 +129,18 @@ module.exports = async function handler(req, res) {
   if (body && body.greet) {
     if (limited('greet ' + ip, GREET_LIMIT)) return res.status(429).json({ error: 'Too many greetings.' });
     try {
-      const { text, stop } = await claude({
-        max_tokens: 1000,       // room for the model's thinking; the line itself is short
-        system: greetPrompt(totem, body.lang),
-        messages: [{ role: 'user', content: 'I have just arrived.' }],
-      });
-      const line = text.replace(/\s+/g, ' ').replace(/^["“”']+|["“”']+$/g, '').trim();
-      if (stop !== 'end_turn' || line.length > 170) throw new Error('Unusable greeting (' + stop + ', ' + line.length + ' characters)');
+      let line = '';
+      for (let tries = 0; !line && tries < 2; tries++) {
+        const { text, stop } = await claude({
+          max_tokens: 1500,     // room for the model's thinking; the line itself is short
+          system: greetPrompt(totem, body.lang),
+          messages: [{ role: 'user', content: 'I have just arrived.' }],
+        });
+        const t = text.replace(/\s+/g, ' ').replace(/^["“”']+|["“”']+$/g, '').trim();
+        // too long for the banner, or talking about its instructions: ask once more
+        if (stop === 'end_turn' && t.length <= 130 && !/^(start from|theme|today's line)/i.test(t)) line = t;
+      }
+      if (!line) throw new Error('No usable greeting for ' + slug);
       return res.status(200).json({ line });
     } catch (e) {
       console.error(e);
