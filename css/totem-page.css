@@ -27,8 +27,8 @@
   .c-text-container .c-social-link-block { color: #000; opacity: .85; }
   .c-text-container .c-social-link-block:hover { opacity: 1; }
 }
-.ask-slot { flex: none; position: relative; z-index: 11; perspective: 900px; width: 100%; max-width: 370px; margin: 1.5rem auto 0; }
-.ask { position: relative; box-sizing: border-box; width: 100%; margin: 0; padding: 2.6rem 2.4rem 2.7rem; border: 1px solid #cbd4e5b3; border-radius: 8px; color: #fff; font-family: Merriweather, serif; will-change: transform; }
+.ask-slot { flex: none; position: relative; z-index: 11; perspective: 900px; width: calc(50% + 185px); max-width: 100%; margin: 1.5rem auto 0; }
+.ask { position: relative; box-sizing: border-box; width: 100%; margin: 0; padding: 2.6rem 2.25rem 2.7rem; border: 1px solid #cbd4e5b3; border-radius: 8px; color: #fff; font-family: Merriweather, serif; will-change: transform; }
 /* a long answer grows upwards over the dimmed animal instead of pushing the page (wide screens) */
 .ask-slot.is-held .ask { position: absolute; left: 0; right: 0; bottom: 0; }
 .ask-lines { position: absolute; left: -20px; top: -20px; width: calc(100% + 40px); height: calc(100% + 40px); pointer-events: none; }
@@ -65,12 +65,13 @@
 @media screen and (min-width: 992px) { .ask-slot.is-held .ask-answer { max-height: calc(100vh - 300px); overflow-y: auto; } }
 @media screen and (max-width: 991px) {
   .right-col { height: auto; padding-bottom: 0; }
+  .ask-slot { max-width: 465px; }
   .right-col .embed-container { flex: none; height: 40vh; }
 }
 @media screen and (max-width: 479px) {
   .right-col .embed-container { height: 23rem; }
-  .ask-slot { width: calc(100% - 64px); }
-  .ask { padding: 2.2rem 1.7rem 2.3rem; }
+  .ask-slot { width: calc(100% - 46px); }
+  .ask { padding: 2.2rem 1.55rem 2.3rem; }
   .ask-invite { font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) { .ask-pop, .ask-send { transition: none; } .ask-pop.is-loading .ask-who::after, .ask-caret::after { animation: none; } }
