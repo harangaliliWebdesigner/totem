@@ -99,7 +99,6 @@ for (const slug of Object.keys(NAMES)) {
   h = cut(h, /(current-totem="[^"]+">)[^<]*<\/h1>/, (_, start) => start + name + '</h1>');
   h = cut(h, /<form class="ask"[^>]*>/, '<form class="ask" data-ask data-totem="' + slug + '" data-name="' + the + '" data-gender="' + a.gender + '" novalidate>');
   h = cut(h, /(<label class="ask-label"[^>]*>)[^<]*/, (_, s) => s + 'שאלו את ' + the + ' שאלה:');
-  h = cut(h, /placeholder="What would [^"]*"/, 'placeholder="מה ' + (a.gender === 'f' ? 'הייתה ' + the + ' אומרת' : 'היה ' + the + ' אומר') + ' לי?"');
   h = cut(h, /(class="ask-send"[^>]*aria-label=)"[^"]*"/, (_, s) => s + '"שליחת השאלה אל ' + the + '"');
   h = cut(h, /alt="[^"]* constellation"/, 'alt="' + the + ' בכוכבים"');
   h = swapAll(h, [

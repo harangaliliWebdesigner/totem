@@ -33,12 +33,9 @@ html .title { font-family: Vollkorn, serif !important; }   /* the logo exactly a
 .c-text-container { margin-right: 0; margin-left: 1rem; }
 @media (max-width: 479px) { .c-text-container { margin-left: 0; } }
 .c-text-1 { font-weight: 400; line-height: 1.75rem; }
-/* thinner outline and more air: Hebrew letters are denser */
-.ask-invite { font-size: 1.6rem; letter-spacing: 1px !important; }
-.ask-invite .on { -webkit-text-stroke-width: 1.3px; }
-@media (max-width: 479px) { .ask-invite { font-size: 1.4rem; } }
+.ask-invite { font-size: 1.15rem; }
+@media (max-width: 479px) { .ask-invite { font-size: 1.1rem; } }
 .link-block-5 { gap: 8px; }
-.ask-caret::after { left: auto; right: 3px; }    /* the light runs ahead of the words, to the left */
 .ask textarea { padding: 12px 18px 12px 0; }
 .ask-who { padding-right: 0; padding-left: 28px; }
 .ask-close { right: auto; left: -10px; }
