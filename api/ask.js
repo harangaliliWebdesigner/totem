@@ -76,8 +76,10 @@ This time, start from: ${angle}.
 How to say it:
 - One or two short sentences, 5 to 16 words in total. It must be clear that they are invited to ask.
 - First person, in this animal's own voice. Warm, a little mysterious, simple words. Speak to the visitor directly.
+- Say something only this animal would say. No stock greetings: not "welcome", not "traveler", not "ask me anything".
+- Lines of the right kind, for a tone only, never to be reused: "I heard your step before you did. Go on, ask." / "The river can wait. What did you want to know?" / "Please, go ahead. I have already stopped chewing."
 - Do not quote the text above, and do not say your own name.
-- Write in ${lang === 'he' ? 'natural Hebrew, addressing the visitor without assuming their gender' : 'English'}.
+- Write in ${lang === 'he' ? 'natural everyday Hebrew without vowel points, addressing the visitor in the plural (שאלו, אתם) so no gender is assumed' : 'English'}.
 - Output only the line itself: plain text, no quotation marks, no emoji, no dashes.`;
 }
 
