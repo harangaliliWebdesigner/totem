@@ -206,7 +206,7 @@
   // one css pixel = one unit, so the hands can be placed against the logo
   function fit() {
     var W = hero.clientWidth, full = hero.offsetHeight, H = full + 60, phone = W < 720;
-    var ratio = Math.min(phone ? 2.5 : 2, Math.max(1.5, window.devicePixelRatio || 1));
+    var ratio = window.totemSlow ? 1 : Math.min(phone ? 2.5 : 2, Math.max(1.5, window.devicePixelRatio || 1));
     canvas.style.height = H + 'px';
     renderer.setPixelRatio(ratio);
     renderer.setSize(W, H, false);
@@ -266,13 +266,14 @@
   }
 
   var visible = true;                  // the hands scroll away with the heading, the animals stay
-  var drew = 0;
+  var drew = 0, eased = false;
   function draw(now) {
     if (now) {
       requestAnimationFrame(draw);
       // they move slowly: 30 times a second is enough, on the frames when the sky isn't drawn
       var since = now - drew;
-      if (since < 28 || (window.totemSkyDrew === now && since < 60)) return;
+      if (window.totemSlow && !eased) { eased = true; fit(); }
+      if (since < (eased ? 95 : 28) || (window.totemSkyDrew === now && since < (eased ? 190 : 60))) return;
       drew = now;
     }
     else now = performance.now();       // called by hand, right after a change of size

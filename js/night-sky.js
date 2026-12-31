@@ -137,7 +137,8 @@
   // on the frames that js/logo-hands.js leaves free
   var half = canvas.dataset.fps === '30';
   function tick(now) {
-    if (half && now - last < 28) { requestAnimationFrame(tick); return; }
+    if (half && window.totemSlow && renderer.getPixelRatio() > 1) { renderer.setPixelRatio(1); starMat.uniforms.uPR.value = 1; }
+    if (half && now - last < (window.totemSlow ? 95 : 28)) { requestAnimationFrame(tick); return; }
     if (half) window.totemSkyDrew = now;
     var dt = Math.min(0.05, (now - last) / 1000);
     last = now;

@@ -15,7 +15,8 @@
 <link href="images/favicon.ico?v=2" rel="icon" sizes="32x32"><link href="images/favicon.svg?v=2" rel="icon" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;1,400&display=swap" rel="stylesheet">
+<!-- the font must never hold the page back: it is applied when it arrives -->
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;1,400&display=swap" media="print" onload="this.media='all'" rel="stylesheet">
 <style>
 :root{--pale:#cbd4e5;--pale70:#cbd4e5b3;--pale80:#cbd4e5cc;--line:#4479df40}
 *{box-sizing:border-box}
@@ -37,7 +38,7 @@ html,body{margin:0;background:#000;color:var(--pale);font-family:Merriweather,se
 .card.pickable{cursor:pointer}
 .lift,.inner{position:relative;width:100%;height:100%}
 .inner{transform-style:preserve-3d}
-.face{position:absolute;inset:0;border:1px solid var(--line);border-radius:16px;background:#000;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.face{position:absolute;top:0;right:0;bottom:0;left:0;border:1px solid var(--line);border-radius:16px;background:#000;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
 .front{background:radial-gradient(circle at 50% 42%,#0a1430 0%,#000 72%)}
 .front .word{font-size:46px;letter-spacing:2px}
 .back{transform:rotateY(180deg);justify-content:center}
@@ -48,12 +49,12 @@ html,body{margin:0;background:#000;color:var(--pale);font-family:Merriweather,se
 .cn{position:absolute;width:16px;height:16px;color:var(--pale);opacity:.85}
 .cn svg{width:100%;height:100%;display:block}
 .tl{top:10px;left:10px}.tr{top:10px;right:10px}.bl{bottom:10px;left:10px}.br{bottom:10px;right:10px}
-.veil{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:50;display:flex;align-items:center;justify-content:center;font-style:italic;letter-spacing:2px;font-size:18px;color:var(--pale80)}
+.veil{position:fixed;top:0;right:0;bottom:0;left:0;background:#000;opacity:0;pointer-events:none;z-index:50;display:flex;align-items:center;justify-content:center;font-style:italic;letter-spacing:2px;font-size:18px;color:var(--pale80)}
 .c-page_wrapper{row-gap:0;padding-top:0;background:transparent;position:relative;z-index:1}
 /* the black behind the 3D models on the animal pages, used for the sky and the cards alike */
 :root{--night:radial-gradient(circle at 50% 50%,#050a14 0%,#000 100%)}
 body{background:var(--night) fixed #000}
-#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+#sky{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
 /* the four animals in the corners stay in place while the page is scrolled, over the cards */
 .corner{position:fixed;z-index:2;pointer-events:none;display:block}
 .note{font-size:12px;text-align:center;color:#cbd4e566;padding:10px 16px 24px}
@@ -66,21 +67,21 @@ body{background:var(--night) fixed #000}
 .hero .star-btn{pointer-events:auto;transition:transform .5s cubic-bezier(.2,.8,.2,1),filter .5s}
 .star-btn:hover{transform:scale(1.08);filter:drop-shadow(0 0 14px #cad7ff99)}
 .star-btn:active{transform:scale(.94)}
-.stage{position:absolute;inset:0;overflow:hidden;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.stage{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .stage.dragging{cursor:grabbing}
 .stage.chosen{z-index:10;cursor:default}
-.ring{position:absolute;inset:0;transform-style:preserve-3d}
+.ring{position:absolute;top:0;right:0;bottom:0;left:0;transform-style:preserve-3d}
 .card{top:0;transform-style:preserve-3d;margin:-240px 0 0 -144px;cursor:pointer;opacity:1;outline:0}
 .stage.dragging .card{cursor:grabbing}
 .stage.chosen .card:not(.picked){pointer-events:none}
 /* the side of a card that is turned away isn't kept in the browser's memory */
 .face.away{visibility:hidden}
-.face::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#01030a;opacity:var(--d,0);pointer-events:none}
+.face::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;background:#01030a;opacity:var(--d,0);pointer-events:none}
 .front,.back.blank{border-color:#4479df80;border-width:2px}
 .face{background:#000 var(--night)}
 .front{transition:border-color .3s,box-shadow .3s}
 /* TO / TE / M, small and pale in the middle of the card */
-.letters{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:68px;color:#cbd4e529;transition:color .35s}
+.letters{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:68px;color:#cbd4e529;transition:color .35s}
 .card.hot .letters,.card:focus-visible .letters,.card.picked .letters{color:#cbd4e5}
 .letters i{font-style:normal}
 .letters b{display:flex;justify-content:space-between;width:104px;font-weight:400;line-height:1;height:.745em;align-items:center}
@@ -104,7 +105,7 @@ body{background:var(--night) fixed #000}
 @keyframes rayStream{from{transform:translateY(-50%)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.ray i{animation:none}}
 /* the live 3D animal: a clear canvas over the whole card */
-.model{position:absolute;inset:0;width:100%;height:100%;display:block}
+.model{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block}
 /* the other side: one small star */
 .back.blank>.cn{position:static;width:64px;height:64px;opacity:.55}
 .slot{width:100%;height:270px;flex:none}
@@ -167,7 +168,7 @@ body .lang{top:var(--snd-top,18px);inset-inline-end:auto;inset-inline-start:var(
   </div>
   <div class="veil" id="veil"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="js/vendor/gsap.min.js"></script>
 <script>
 {
 const DATA = [{"name": "Bat", "slug": "bat", "take": "What you cannot see is not empty. It is full of information you haven't learned to read yet.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f5b_69c040780bc2e84e739d8dd3_bat.avif"}, {"name": "Bear", "slug": "bear", "take": "The most powerful thing you can do right now might be to go inward — and trust what you find there.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f69_69c0407aa092d12375d85958_bear.avif"}, {"name": "Beaver", "slug": "beaver", "take": "What you build changes the landscape for everything around you. Build accordingly.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f57_69c0407ae3e5a9bd0896c0fa_beaver.avif"}, {"name": "Bison", "slug": "bison", "take": "The storm does not move around you. You face it. That is the difference between you and everything else on the plain.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f60_69c0407ade5dd2da42d8e976_bison.avif"}, {"name": "Boar", "slug": "boar", "take": "What you face head-on cannot ambush you. The thing that terrifies you loses half its power the moment you charge toward it.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f66_69c0407a83c930b2bc60340d_boar.avif"}, {"name": "Butterfly", "slug": "butterfly", "take": "You are not late. You are exactly in the stage you need to be in.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f53_69c04078a0f923be92701ce9_butterfly.avif"}, {"name": "Camel", "slug": "camel", "take": "The capacity to carry what is needed across what looks like nothing is itself a form of abundance.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f6d_69c0407a799852e70e1e02ea_camel.avif"}, {"name": "Cat", "slug": "cat", "take": "You do not owe anyone your attention. Where you choose to rest it is your own affair.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f71_69c0407a3f5ac86fd29121c9_cat.avif"}, {"name": "Chameleon", "slug": "chameleon", "take": "Changing color is not inauthenticity. The question is who decides when to change.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f63_69c0407cc717fa2a9787e692_Chameleon.avif"}, {"name": "Cheetah", "slug": "cheetah", "take": "Speed is not about moving fast. It is about knowing exactly when to stop waiting and start.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f75_69c0407c284f167b2fdcdd2f_cheetah.avif"}, {"name": "Crane", "slug": "crane", "take": "Longevity is not just a matter of time. It is a quality of attention.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f7c_69c0407c3c1904ef5e305279_crane.avif"}, {"name": "Deer", "slug": "deer", "take": "Gentleness is not the absence of strength. It is strength that has learned when not to use itself.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f79_69c0407ded017708cb279c23_deer.avif"}, {"name": "Dog", "slug": "dog", "take": "The question is not whether you are loyal. The question is who deserves your loyalty.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec0b_69c0407ff17cb5b3ac7e7677_dog.avif"}, {"name": "Dolphin", "slug": "dolphin", "take": "Joy is not the absence of depth. It is what you find when you have been to the bottom and chosen to surface.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec13_69c0407e17361fdbdae8ae8a_dolphin.avif"}, {"name": "Eagle", "slug": "eagle", "take": "The highest flight is not escape. It is perspective earned through effort.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec1e_69c0407e3eeb93ac9d8c0883_eagle.avif"}, {"name": "Elephant", "slug": "elephant", "take": "Memory is not a passive record. It is the foundation on which everything you are now stands.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec32_69c0407e77fdc63e738f4beb_elephant.avif"}, {"name": "Elk", "slug": "elk", "take": "Your stamina is not measured by how fast you run but by how far you are willing to go without stopping.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec24_69c0407e97a8ce069ceddb60_elk.avif"}, {"name": "Falcon", "slug": "falcon", "take": "From this height, everything that confused you on the ground becomes perfectly clear.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec21_69c0407f01df7518443fe9fc_falcon.avif"}, {"name": "Flamingo", "slug": "flamingo", "take": "The color you are is not accidental. It is a result of what you've been feeding on.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec36_69c040823b2f9c365348f470_flamingo.avif"}, {"name": "Fox", "slug": "fox", "take": "The obvious path is the one everyone expects you to take. The interesting one is the one they never see coming.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec0e_69c040820f9a530ad346f2e1_fox.avif"}, {"name": "Frog", "slug": "frog", "take": "The rain you've been waiting for is already in the clouds. You can feel it.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec2c_69c0408100063208cfbf13e2_frog.avif"}, {"name": "Giraffe", "slug": "giraffe", "take": "What you can see from where you stand is not available to everyone. That matters.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec27_69c04082ce8b2c0a77c50cc9_giraffe.avif"}, {"name": "Goat", "slug": "goat", "take": "The mountain does not care about your comfort. Climb it anyway.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec19_69c040819b1a83eb380d2a21_goat.avif"}, {"name": "Hawk", "slug": "hawk", "take": "The message is already here. The question is whether you are paying enough attention to receive it.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec2f_69c0408425d5b7386825a1ba_hawk.avif"}, {"name": "Heron", "slug": "heron", "take": "Patience is not waiting. Patience is being completely present while you wait.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d423_69c04085799852e70e1e0371_heron.avif"}, {"name": "Horse", "slug": "horse", "take": "Freedom is not the absence of connection. It is the choice to run alongside someone without losing yourself.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d3f6_69c040860b6e8591dfc7246d_horse.avif"}, {"name": "Hummingbird", "slug": "hummingbird", "take": "To be this small and travel this far is not a contradiction — it is the whole point.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d3eb_69c04087f42307c7351bfee3_hummingbird.avif"}, {"name": "Jaguar", "slug": "jaguar", "take": "The darkness you fear is the same darkness that holds everything you have not yet become.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d40a_69c04086c33d4229eedb9cc0_jaguar.avif"}, {"name": "Leopard", "slug": "leopard", "take": "Invisibility is not about disappearing. It is about choosing with exquisite precision when and where to appear.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d400_69c04085454d0fd6a94095e8_leopard.avif"}, {"name": "Lion", "slug": "lion", "take": "Not every roar is aggression — some are simply the sound of a self coming into fullness.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d433_69c040889fef2c3609f988a5_lion.avif"}, {"name": "Lizard", "slug": "lizard", "take": "The dream you had is trying to tell you something. Are you listening?", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d414_69c0408905149a86357510d7_lizard.avif"}, {"name": "Moose", "slug": "moose", "take": "You do not need permission to take up space. You were built to be this large.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d41d_69c040899c00e4a366c913eb_moose.avif"}, {"name": "Otter", "slug": "otter", "take": "Play is not the opposite of seriousness. It is the most serious thing a body can do.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d41a_69c040895964aa5eed9c6223_otter.avif"}, {"name": "Owl", "slug": "owl", "take": "What you are beginning to see in the dark is not a threat — it is information you have been avoiding in the light.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d417_69c040893fa184eebc5e3ce9_owl.avif"}, {"name": "Panther", "slug": "panther", "take": "You are not the darkness. You are what moves through it without fear.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d3fd_69c040898383a3710d7d57e9_panther.avif"}, {"name": "Peacock", "slug": "peacock", "take": "Visibility is not vanity. Hiding is not humility.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d43c_69c0408bc155603048556eca_peacock.avif"}, {"name": "Rabbit", "slug": "rabbit", "take": "Fear is not your enemy. It is the oldest alarm system you have. The question is whether you still need it ringing.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d411_69c0408cd6b17ff9db5a2394_rabbit.avif"}, {"name": "Raccoon", "slug": "raccoon", "take": "The mask is not deception. It is the face you show the world while you figure out what you need.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d40d_69c0408d771df84eb073f5c7_raccoon.avif"}, {"name": "Ram", "slug": "ram", "take": "The obstacle is not in your way. You are built for the obstacle.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d439_69c0408d99dbab00614782d7_ram.avif"}, {"name": "Raven", "slug": "raven", "take": "Creation begins in the dark. Everything that exists was once nothing, and something chose to speak it into being.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d426_69c0408d214664fffae50dcd_raven.avif"}, {"name": "Snake", "slug": "snake", "take": "The skin is not who you are — it is what you have outgrown.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d420_69c0408d9fef2c3609f98901_snake.avif"}, {"name": "Squirrel", "slug": "squirrel", "take": "Gather what you need. But do not let the gathering become the whole of your life.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d42d_69c0408ddeb6c13192e38122_squirrel.avif"}, {"name": "Swan", "slug": "swan", "take": "Grace is not something you perform. It is something you become, after long practice.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d449_69c0408ec318c76bac67524c_swan.avif"}, {"name": "Tiger", "slug": "tiger", "take": "Your power does not need to roar. It needs only to walk into the room.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d430_69c0408f41c0de3b5f73d7b3_tiger.avif"}, {"name": "Turtle", "slug": "turtle", "take": "You are not behind. You are carrying your home on your back, and that changes the math of speed entirely.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d429_69c0408f9b78a612a5bc7e0a_turtle.avif"}, {"name": "Whale", "slug": "whale", "take": "The deepest truths are not found in the noise above but in the silence below.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d43f_69c0408fdf6f18fa945b78c3_whale.avif"}, {"name": "Wolf", "slug": "wolf", "take": "You are being called back to the pack — and to the wild intelligence that knows when to howl and when to go silent.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d443_69c0408e771df84eb073f608_wolf.avif"}, {"name": "Zebra", "slug": "zebra", "take": "You are not indistinguishable. You are unmistakable.", "img": "https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d436_69c040926e80d7233be20bdd_zebra.avif"}];
@@ -297,7 +298,22 @@ function sides(c, p) {
   if (b !== w.b) { w.b = b; c.back.classList.toggle('away', b); }
 }
 
+// On a computer that can't keep up, the sky, hands and animals (not the cards) are drawn more
+// simply: js/night-sky.js and js/logo-hands.js read window.totemSlow.
+let watched = 0, frames = 0;
+function watch(ms) {
+  if (window.totemSlow || document.hidden || ms > 3000) return;
+  watched += ms; frames++;
+  if (watched < 2500) return;
+  if (watched / frames > 45) window.totemSlow = true;
+  watched = frames = 0;
+}
+
+let before = 0;
 function frame(time, ms) {
+  const now = performance.now();
+  if (before) watch(now - before);
+  before = now;
   const dt = Math.min(.05, ms / 1000);
   const calm = hot || focused || drag || state !== 'ring';
   pace += ((calm ? (focused || drag || state !== 'ring' ? 0 : .12) : 1) - pace) * Math.min(1, dt * 4);
@@ -320,7 +336,7 @@ function frame(time, ms) {
     c.o = ring.fade * shown(c);
     shade(c);
     const gone = c.o < .01;
-    if (gone !== c.was.gone) { c.was.gone = gone; c.el.style.display = gone ? 'none' : ''; }    // not there yet: can't be touched either
+    if (gone !== c.was.gone) { c.was.gone = gone; c.el.style.visibility = gone ? 'hidden' : ''; }    // not there yet: can't be touched either
   }
 }
 
@@ -520,13 +536,15 @@ newOrder();
 fit();
 lastW = L.W;
 hint.textContent = HINT;
+// GSAP counts a slow frame as only 33 ms, so on a slow computer the cards would take minutes to appear
+gsap.ticker.lagSmoothing(500, 400);
 gsap.ticker.add(frame);
 open();
 // the heading's height changes once the web font arrives: fit again then
 if (document.fonts) document.fonts.ready.then(() => { if (state === 'ring') fit(); });
 }
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script src="js/vendor/three.min.js"></script>
 <script src="js/card-model.js"></script>
 <script src="js/night-sky.js"></script>
 <script src="js/logo-hands.js"></script>

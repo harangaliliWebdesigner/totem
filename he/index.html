@@ -16,7 +16,8 @@
 <link href="images/favicon.ico?v=2" rel="icon" sizes="32x32"><link href="images/favicon.svg?v=2" rel="icon" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;1,400&display=swap" rel="stylesheet">
+<!-- the font must never hold the page back: it is applied when it arrives -->
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;1,400&display=swap" media="print" onload="this.media='all'" rel="stylesheet">
 <style>
 :root{--pale:#cbd4e5;--pale70:#cbd4e5b3;--pale80:#cbd4e5cc;--line:#4479df40}
 *{box-sizing:border-box}
@@ -38,7 +39,7 @@ html,body{margin:0;background:#000;color:var(--pale);font-family:Merriweather,se
 .card.pickable{cursor:pointer}
 .lift,.inner{position:relative;width:100%;height:100%}
 .inner{transform-style:preserve-3d}
-.face{position:absolute;inset:0;border:1px solid var(--line);border-radius:16px;background:#000;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.face{position:absolute;top:0;right:0;bottom:0;left:0;border:1px solid var(--line);border-radius:16px;background:#000;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
 .front{background:radial-gradient(circle at 50% 42%,#0a1430 0%,#000 72%)}
 .front .word{font-size:46px;letter-spacing:2px}
 .back{transform:rotateY(180deg);justify-content:center}
@@ -49,12 +50,12 @@ html,body{margin:0;background:#000;color:var(--pale);font-family:Merriweather,se
 .cn{position:absolute;width:16px;height:16px;color:var(--pale);opacity:.85}
 .cn svg{width:100%;height:100%;display:block}
 .tl{top:10px;left:10px}.tr{top:10px;right:10px}.bl{bottom:10px;left:10px}.br{bottom:10px;right:10px}
-.veil{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:50;display:flex;align-items:center;justify-content:center;font-style:italic;letter-spacing:2px;font-size:18px;color:var(--pale80)}
+.veil{position:fixed;top:0;right:0;bottom:0;left:0;background:#000;opacity:0;pointer-events:none;z-index:50;display:flex;align-items:center;justify-content:center;font-style:italic;letter-spacing:2px;font-size:18px;color:var(--pale80)}
 .c-page_wrapper{row-gap:0;padding-top:0;background:transparent;position:relative;z-index:1}
 /* the black behind the 3D models on the animal pages, used for the sky and the cards alike */
 :root{--night:radial-gradient(circle at 50% 50%,#050a14 0%,#000 100%)}
 body{background:var(--night) fixed #000}
-#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+#sky{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
 /* the four animals in the corners stay in place while the page is scrolled, over the cards */
 .corner{position:fixed;z-index:2;pointer-events:none;display:block}
 .note{font-size:12px;text-align:center;color:#cbd4e566;padding:10px 16px 24px}
@@ -67,21 +68,21 @@ body{background:var(--night) fixed #000}
 .hero .star-btn{pointer-events:auto;transition:transform .5s cubic-bezier(.2,.8,.2,1),filter .5s}
 .star-btn:hover{transform:scale(1.08);filter:drop-shadow(0 0 14px #cad7ff99)}
 .star-btn:active{transform:scale(.94)}
-.stage{position:absolute;inset:0;overflow:hidden;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.stage{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .stage.dragging{cursor:grabbing}
 .stage.chosen{z-index:10;cursor:default}
-.ring{position:absolute;inset:0;transform-style:preserve-3d}
+.ring{position:absolute;top:0;right:0;bottom:0;left:0;transform-style:preserve-3d}
 .card{top:0;transform-style:preserve-3d;margin:-240px 0 0 -144px;cursor:pointer;opacity:1;outline:0}
 .stage.dragging .card{cursor:grabbing}
 .stage.chosen .card:not(.picked){pointer-events:none}
 /* the side of a card that is turned away isn't kept in the browser's memory */
 .face.away{visibility:hidden}
-.face::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#01030a;opacity:var(--d,0);pointer-events:none}
+.face::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;background:#01030a;opacity:var(--d,0);pointer-events:none}
 .front,.back.blank{border-color:#4479df80;border-width:2px}
 .face{background:#000 var(--night)}
 .front{transition:border-color .3s,box-shadow .3s}
 /* TO / TE / M, small and pale in the middle of the card */
-.letters{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:68px;color:#cbd4e529;transition:color .35s}
+.letters{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:68px;color:#cbd4e529;transition:color .35s}
 .card.hot .letters,.card:focus-visible .letters,.card.picked .letters{color:#cbd4e5}
 .letters i{font-style:normal}
 .letters b{display:flex;justify-content:space-between;width:104px;font-weight:400;line-height:1;height:.745em;align-items:center}
@@ -105,7 +106,7 @@ body{background:var(--night) fixed #000}
 @keyframes rayStream{from{transform:translateY(-50%)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.ray i{animation:none}}
 /* the live 3D animal: a clear canvas over the whole card */
-.model{position:absolute;inset:0;width:100%;height:100%;display:block}
+.model{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;display:block}
 /* the other side: one small star */
 .back.blank>.cn{position:static;width:64px;height:64px;opacity:.55}
 .slot{width:100%;height:270px;flex:none}
@@ -169,7 +170,7 @@ body .lang{top:var(--snd-top,18px);inset-inline-end:auto;inset-inline-start:var(
   </div>
   <div class="veil" id="veil"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="js/vendor/gsap.min.js"></script>
 <script>
 {
 const DATA = [{"name":"עטלף","slug":"bat","take":"מה שאינכם רואים אינו ריק. הוא מלא במידע שעוד לא למדתם לקרוא.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f5b_69c040780bc2e84e739d8dd3_bat.avif"},{"name":"דוב","slug":"bear","take":"ייתכן שהדבר החזק ביותר שתוכלו לעשות עכשיו הוא לפנות פנימה, ולבטוח במה שתמצאו שם.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f69_69c0407aa092d12375d85958_bear.avif"},{"name":"בונה","slug":"beaver","take":"מה שאתם בונים משנה את הנוף לכל מי שסביבכם. בנו בהתאם.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f57_69c0407ae3e5a9bd0896c0fa_beaver.avif"},{"name":"ביזון","slug":"bison","take":"הסערה לא עוקפת אתכם. אתם פונים אליה. זה ההבדל ביניכם לבין כל דבר אחר על פני המישור.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f60_69c0407ade5dd2da42d8e976_bison.avif"},{"name":"חזיר בר","slug":"boar","take":"מה שאתם פוגשים חזיתית לא יכול לארוב לכם. הדבר שמפחיד אתכם מאבד מחצית מכוחו ברגע שאתם מסתערים לעברו.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f66_69c0407a83c930b2bc60340d_boar.avif"},{"name":"פרפר","slug":"butterfly","take":"אתם לא מאחרים. אתם בדיוק בשלב שבו אתם צריכים להיות.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f53_69c04078a0f923be92701ce9_butterfly.avif"},{"name":"גמל","slug":"camel","take":"היכולת לשאת את הדרוש דרך מה שנראה כמו שום דבר היא בעצמה צורה של שפע.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f6d_69c0407a799852e70e1e02ea_camel.avif"},{"name":"חתול","slug":"cat","take":"אתם לא חייבים לאיש את תשומת הלב שלכם. היכן תבחרו להניח אותה, זה עניינכם בלבד.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f71_69c0407a3f5ac86fd29121c9_cat.avif"},{"name":"זיקית","slug":"chameleon","take":"לשנות צבע אינו חוסר אותנטיות. השאלה היא מי מחליט מתי להשתנות.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f63_69c0407cc717fa2a9787e692_Chameleon.avif"},{"name":"ברדלס","slug":"cheetah","take":"מהירות אינה תנועה מהירה. היא הידיעה המדויקת מתי להפסיק לחכות ולהתחיל.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f75_69c0407c284f167b2fdcdd2f_cheetah.avif"},{"name":"עגור","slug":"crane","take":"אריכות ימים אינה רק עניין של זמן. היא איכות של קשב.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f7c_69c0407c3c1904ef5e305279_crane.avif"},{"name":"אייל","slug":"deer","take":"עדינות אינה היעדר כוח. היא כוח שלמד מתי לא להשתמש בעצמו.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c04144bea0b858a7300f79_69c0407ded017708cb279c23_deer.avif"},{"name":"כלב","slug":"dog","take":"השאלה אינה אם אתם נאמנים. השאלה היא מי ראוי לנאמנות שלכם.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec0b_69c0407ff17cb5b3ac7e7677_dog.avif"},{"name":"דולפין","slug":"dolphin","take":"שמחה אינה היעדר עומק. היא מה שמוצאים אחרי שהייתם בקרקעית ובחרתם לעלות אל פני המים.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec13_69c0407e17361fdbdae8ae8a_dolphin.avif"},{"name":"עיט","slug":"eagle","take":"המעוף הגבוה ביותר אינו בריחה. הוא נקודת מבט שנקנתה במאמץ.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec1e_69c0407e3eeb93ac9d8c0883_eagle.avif"},{"name":"פיל","slug":"elephant","take":"זיכרון אינו רישום פסיבי. הוא היסוד שעליו עומד כל מה שאתם עכשיו.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec32_69c0407e77fdc63e738f4beb_elephant.avif"},{"name":"ואפיטי","slug":"elk","take":"כוח הסיבולת שלכם אינו נמדד במהירות הריצה, אלא במרחק שאתם מוכנים לעבור בלי לעצור.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec24_69c0407e97a8ce069ceddb60_elk.avif"},{"name":"בז","slug":"falcon","take":"מן הגובה הזה, כל מה שבלבל אתכם על הקרקע נעשה בהיר לגמרי.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec21_69c0407f01df7518443fe9fc_falcon.avif"},{"name":"פלמינגו","slug":"flamingo","take":"הצבע שלכם אינו מקרי. הוא תוצאה של מה שממנו ניזונתם.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec36_69c040823b2f9c365348f470_flamingo.avif"},{"name":"שועל","slug":"fox","take":"הדרך הברורה מאליה היא זו שכולם מצפים שתבחרו. הדרך המעניינת היא זו שאיש לא יראה מגיעה.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec0e_69c040820f9a530ad346f2e1_fox.avif"},{"name":"צפרדע","slug":"frog","take":"הגשם שאתם מחכים לו כבר נמצא בעננים. אתם יכולים לחוש אותו.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec2c_69c0408100063208cfbf13e2_frog.avif"},{"name":"ג'ירפה","slug":"giraffe","take":"מה שאתם רואים מן המקום שבו אתם עומדים אינו זמין לכולם. יש לזה משמעות.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec27_69c04082ce8b2c0a77c50cc9_giraffe.avif"},{"name":"עז","slug":"goat","take":"להר לא אכפת מהנוחות שלכם. טפסו עליו בכל זאת.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec19_69c040819b1a83eb380d2a21_goat.avif"},{"name":"נץ","slug":"hawk","take":"המסר כבר כאן. השאלה היא אם אתם קשובים מספיק כדי לקבל אותו.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c041602ae8d2f8aa35ec2f_69c0408425d5b7386825a1ba_hawk.avif"},{"name":"אנפה","slug":"heron","take":"סבלנות אינה המתנה. סבלנות היא נוכחות מלאה בזמן שאתם מחכים.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d423_69c04085799852e70e1e0371_heron.avif"},{"name":"סוס","slug":"horse","take":"חופש אינו היעדר קשר. הוא הבחירה לדהור לצד מישהו בלי לאבד את עצמכם.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d3f6_69c040860b6e8591dfc7246d_horse.avif"},{"name":"קוליברי","slug":"hummingbird","take":"להיות קטנים כל כך ולנדוד רחוק כל כך אינה סתירה. זה כל העניין.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d3eb_69c04087f42307c7351bfee3_hummingbird.avif"},{"name":"יגואר","slug":"jaguar","take":"החושך שאתם פוחדים ממנו הוא אותו חושך שמחזיק את כל מה שעוד לא נעשיתם.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d40a_69c04086c33d4229eedb9cc0_jaguar.avif"},{"name":"נמר","slug":"leopard","take":"אי-נראוּת אינה היעלמות. היא הבחירה, בדיוק מופלא, מתי והיכן להופיע.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d400_69c04085454d0fd6a94095e8_leopard.avif"},{"name":"אריה","slug":"lion","take":"לא כל שאגה היא תוקפנות. לפעמים היא פשוט הצליל של עצמי שמגיע למלאותו.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d433_69c040889fef2c3609f988a5_lion.avif"},{"name":"לטאה","slug":"lizard","take":"החלום שחלמתם מנסה לומר לכם משהו. האם אתם מקשיבים?","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d414_69c0408905149a86357510d7_lizard.avif"},{"name":"אייל קורא","slug":"moose","take":"אתם לא צריכים רשות לתפוס מקום. נבניתם להיות גדולים כל כך.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d41d_69c040899c00e4a366c913eb_moose.avif"},{"name":"לוטרה","slug":"otter","take":"משחק אינו ההפך מרצינות. הוא הדבר הרציני ביותר שגוף יכול לעשות.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d41a_69c040895964aa5eed9c6223_otter.avif"},{"name":"ינשוף","slug":"owl","take":"מה שאתם מתחילים לראות בחושך אינו איום. הוא מידע שנמנעתם ממנו באור.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d417_69c040893fa184eebc5e3ce9_owl.avif"},{"name":"פנתר","slug":"panther","take":"אתם לא החושך. אתם מה שעובר בו בלי פחד.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d3fd_69c040898383a3710d7d57e9_panther.avif"},{"name":"טווס","slug":"peacock","take":"נראוּת אינה יהירות. הסתתרות אינה ענווה.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d43c_69c0408bc155603048556eca_peacock.avif"},{"name":"ארנב","slug":"rabbit","take":"הפחד אינו האויב שלכם. הוא מערכת האזעקה העתיקה ביותר שיש לכם. השאלה היא אם אתם עדיין צריכים שהיא תצלצל.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d411_69c0408cd6b17ff9db5a2394_rabbit.avif"},{"name":"דביבון","slug":"raccoon","take":"המסכה אינה הונאה. היא הפנים שאתם מראים לעולם בזמן שאתם מבררים מה אתם צריכים.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d40d_69c0408d771df84eb073f5c7_raccoon.avif"},{"name":"אַיִל","slug":"ram","take":"המכשול אינו עומד בדרככם. אתם בנויים למכשול.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d439_69c0408d99dbab00614782d7_ram.avif"},{"name":"עורב","slug":"raven","take":"הבריאה מתחילה בחושך. כל מה שקיים היה פעם לא-כלום, ומשהו בחר לומר אותו לתוך הקיום.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d426_69c0408d214664fffae50dcd_raven.avif"},{"name":"נחש","slug":"snake","take":"העור אינו מי שאתם. הוא מה שכבר גדלתם מתוכו.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d420_69c0408d9fef2c3609f98901_snake.avif"},{"name":"סנאי","slug":"squirrel","take":"אספו את מה שאתם צריכים. אבל אל תתנו לאיסוף להפוך לכל חייכם.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d42d_69c0408ddeb6c13192e38122_squirrel.avif"},{"name":"ברבור","slug":"swan","take":"חן אינו דבר שמציגים. הוא דבר שנעשים, אחרי תרגול ארוך.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d449_69c0408ec318c76bac67524c_swan.avif"},{"name":"טיגריס","slug":"tiger","take":"הכוח שלכם אינו צריך לשאוג. הוא צריך רק להיכנס לחדר.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d430_69c0408f41c0de3b5f73d7b3_tiger.avif"},{"name":"צב","slug":"turtle","take":"אתם לא מפגרים מאחור. אתם נושאים את הבית על הגב, וזה משנה לגמרי את חשבון המהירות.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d429_69c0408f9b78a612a5bc7e0a_turtle.avif"},{"name":"לווייתן","slug":"whale","take":"את האמיתות העמוקות ביותר לא מוצאים ברעש שלמעלה אלא בדממה שלמטה.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d43f_69c0408fdf6f18fa945b78c3_whale.avif"},{"name":"זאב","slug":"wolf","take":"אתם נקראים לשוב אל הלהקה, ואל התבונה הפראית שיודעת מתי ליילל ומתי לשתוק.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d443_69c0408e771df84eb073f608_wolf.avif"},{"name":"זברה","slug":"zebra","take":"אתם לא דומים לכל האחרים. אי אפשר לטעות בכם.","img":"https://cdn.prod.website-files.com/68d13535b8a083b5d5133ab4/69c0418fe1ebafd6a203d436_69c040926e80d7233be20bdd_zebra.avif"}];
@@ -299,7 +300,22 @@ function sides(c, p) {
   if (b !== w.b) { w.b = b; c.back.classList.toggle('away', b); }
 }
 
+// On a computer that can't keep up, the sky, hands and animals (not the cards) are drawn more
+// simply: js/night-sky.js and js/logo-hands.js read window.totemSlow.
+let watched = 0, frames = 0;
+function watch(ms) {
+  if (window.totemSlow || document.hidden || ms > 3000) return;
+  watched += ms; frames++;
+  if (watched < 2500) return;
+  if (watched / frames > 45) window.totemSlow = true;
+  watched = frames = 0;
+}
+
+let before = 0;
 function frame(time, ms) {
+  const now = performance.now();
+  if (before) watch(now - before);
+  before = now;
   const dt = Math.min(.05, ms / 1000);
   const calm = hot || focused || drag || state !== 'ring';
   pace += ((calm ? (focused || drag || state !== 'ring' ? 0 : .12) : 1) - pace) * Math.min(1, dt * 4);
@@ -322,7 +338,7 @@ function frame(time, ms) {
     c.o = ring.fade * shown(c);
     shade(c);
     const gone = c.o < .01;
-    if (gone !== c.was.gone) { c.was.gone = gone; c.el.style.display = gone ? 'none' : ''; }    // not there yet: can't be touched either
+    if (gone !== c.was.gone) { c.was.gone = gone; c.el.style.visibility = gone ? 'hidden' : ''; }    // not there yet: can't be touched either
   }
 }
 
@@ -522,13 +538,15 @@ newOrder();
 fit();
 lastW = L.W;
 hint.textContent = HINT;
+// GSAP counts a slow frame as only 33 ms, so on a slow computer the cards would take minutes to appear
+gsap.ticker.lagSmoothing(500, 400);
 gsap.ticker.add(frame);
 open();
 // the heading's height changes once the web font arrives: fit again then
 if (document.fonts) document.fonts.ready.then(() => { if (state === 'ring') fit(); });
 }
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+<script src="js/vendor/three.min.js"></script>
 <script src="js/card-model.js"></script>
 <script src="js/night-sky.js"></script>
 <script src="js/logo-hands.js"></script>
