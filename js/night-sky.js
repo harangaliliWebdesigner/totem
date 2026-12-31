@@ -133,7 +133,12 @@
 
   var last = performance.now(), t = 0;
   var speed = reduce ? 0.15 : 1;
+  // the home page has cards to move at the same time: there the slow sky is drawn 30 times a second,
+  // on the frames that js/logo-hands.js leaves free
+  var half = canvas.dataset.fps === '30';
   function tick(now) {
+    if (half && now - last < 28) { requestAnimationFrame(tick); return; }
+    if (half) window.totemSkyDrew = now;
     var dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     t += dt;

@@ -58,13 +58,18 @@
   var scene = new T.Scene(), camera = new T.PerspectiveCamera(30, 1, 1000, 9000), DIST = 4000;
   camera.position.z = DIST;
 
-  // the animals have a canvas of their own, fixed to the window, over the page
-  var air = null, corners = document.createElement('canvas'), airScene = new T.Scene(), airCamera = new T.PerspectiveCamera(30, 1, 1000, 9000);
-  try { air = new T.WebGLRenderer({ canvas: corners, antialias: true, alpha: true }); } catch (e) {}
-  corners.className = 'corners';
-  corners.setAttribute('aria-hidden', 'true');
+  // The animals are fixed to the window, over the page. Each corner has a small canvas of its own
+  // (one canvas over the whole window is heavy to draw); one hidden renderer draws them in turn.
+  var air = null, sheet = document.createElement('canvas'), corners = [], airScene = new T.Scene(), airCamera = new T.PerspectiveCamera(30, 1, 1000, 9000);
+  try { air = new T.WebGLRenderer({ canvas: sheet, antialias: true, alpha: true }); } catch (e) {}
   airCamera.position.z = DIST;
-  if (air) document.body.insertBefore(corners, document.querySelector('.c-page_wrapper'));
+  if (air) for (var q = 0; q < 4; q++) {
+    var el = document.createElement('canvas');
+    el.className = 'corner';
+    el.setAttribute('aria-hidden', 'true');
+    document.body.insertBefore(el, document.querySelector('.c-page_wrapper'));
+    corners.push({ el: el, ctx: el.getContext('2d') });
+  }
 
   // same soft star as on the animals
   var sc = document.createElement('canvas');
@@ -192,7 +197,7 @@
         animals[i] = { model: model, u: source.userData, mats: mats, born: 0, slug: slug };
         place(i);
         airScene.add(model);
-        corners.dataset['animal' + i] = slug;
+        corners[i].el.dataset.animal = slug;
       }).catch(function () { pick(i); });
     }
     for (var i = 0; i < 4; i++) pick(i);
@@ -226,10 +231,17 @@
     // on this page the sound button moves in beside the animal of its corner (.snd in index.html)
     document.documentElement.style.setProperty('--snd-right', Math.round(pad + wide + 14) + 'px');
     document.documentElement.style.setProperty('--snd-top', Math.round(pad + tallest / 2 - 22) + 'px');
-    var aw = corners.clientWidth || W, ah = corners.clientHeight || window.innerHeight;
+    var aw = document.documentElement.clientWidth || W, ah = window.innerHeight;
     if (air) {
+      // each small canvas holds its animal, with room for the glow of its stars and for floating
+      var bw = Math.ceil(wide + 28), bh = Math.ceil(tallest + 28), edge = Math.round(pad - 14);
       air.setPixelRatio(ratio);
-      air.setSize(aw, ah, false);
+      air.setSize(bw, bh, false);
+      corners.forEach(function (k, i) {
+        k.el.width = sheet.width; k.el.height = sheet.height;
+        k.el.style.cssText = 'width:' + bw + 'px;height:' + bh + 'px;' + (i % 2 ? 'right:' : 'left:') + edge + 'px;' + (i < 2 ? 'top:' : 'bottom:') + edge + 'px';
+        k.view = [aw, ah, i % 2 ? aw - edge - bw : edge, i < 2 ? edge : ah - edge - bh, bw, bh];   // its part of the window
+      });
       airCamera.fov = 2 * Math.atan(ah / 2 / DIST) * 180 / Math.PI;
       airCamera.aspect = aw / ah;
       airCamera.updateProjectionMatrix();
@@ -238,7 +250,7 @@
       spots[c] = {
         x: (c % 2 ? 1 : -1) * (aw / 2 - pad - wide / 2),
         y: (c < 2 ? 1 : -1) * (ah / 2 - pad - tallest / 2),
-        w: wide, h: tallest, dot: phone ? 0.34 : 0.41, perPx: DIST / (ah / 2)
+        w: wide, h: tallest, dot: phone ? 0.34 : 0.41, perPx: DIST / ((bh || ah) / 2)
       };
       place(c);
     }
@@ -254,8 +266,15 @@
   }
 
   var visible = true;                  // the hands scroll away with the heading, the animals stay
+  var drew = 0;
   function draw(now) {
-    if (now) requestAnimationFrame(draw);
+    if (now) {
+      requestAnimationFrame(draw);
+      // they move slowly: 30 times a second is enough, on the frames when the sky isn't drawn
+      var since = now - drew;
+      if (since < 28 || (window.totemSkyDrew === now && since < 60)) return;
+      drew = now;
+    }
     else now = performance.now();       // called by hand, right after a change of size
     var s = reduce ? 0 : now / 1000;
     // the page says when the hands and then the animals appear (open() in index.html)
@@ -277,20 +296,26 @@
     renderer.render(scene, camera);
   }
   function drawAnimals(s, reveal, now) {
-    corners.style.opacity = hero.style.opacity;       // they go out with the heading when a card is chosen
+    var out = hero.style.opacity;       // they go out with the heading when a card is chosen
     animals.forEach(function (a, i) {
       a.born = a.born || now;                  // one that loads late still fades in
       var show = Math.min(reveal.animals, (now - a.born) / 1800);
-      a.model.visible = show > 0;
       a.mats.forEach(function (m) { m.opacity = m.userData.opacity * show; });
       a.model.rotation.set(a.u.restX, a.u.restY + ANIMAL_SWAY * Math.sin(s * 0.5 + i * 2), 0);
       a.model.position.y = spots[i].y + Math.sin(s * 0.9) * (spots[i].h > 40 ? 4 : 2) * (reduce ? 0 : 1);
+      animals.forEach(function (b) { b.model.visible = b === a; });
+      var k = corners[i];
+      if (k.el.style.opacity !== out) k.el.style.opacity = out;
+      k.ctx.clearRect(0, 0, k.el.width, k.el.height);
+      if (!(show > 0) || out === '0') return;
+      airCamera.setViewOffset.apply(airCamera, k.view);
+      air.render(airScene, airCamera);
+      k.ctx.drawImage(sheet, 0, 0);
     });
-    air.render(airScene, airCamera);
   }
   var sizes = new ResizeObserver(function () { fit(); draw(); });
   sizes.observe(hero);
-  sizes.observe(corners);
+  addEventListener('resize', function () { fit(); draw(); });
   new IntersectionObserver(function (e) {
     visible = e[e.length - 1].isIntersecting;
   }).observe(canvas);
